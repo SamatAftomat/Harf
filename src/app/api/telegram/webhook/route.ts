@@ -16,12 +16,23 @@ const START_TEXT =
 const HELP_TEXT =
   "Открой приложение кнопкой «Открыть» внизу 👇 — там уроки, слова и прогресс.";
 
+// Берём адрес приложения. Если он битый (заглушка из .env.example или http),
+// кнопку не ставим — иначе Telegram отклонит сообщение целиком.
 function appUrl(): string | null {
-  const explicit = process.env.APP_URL?.trim();
-  if (explicit) return explicit.replace(/\/$/, "");
+  const candidates = [
+    process.env.APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : null,
+  ];
 
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (vercel) return `https://${vercel}`;
+  for (const raw of candidates) {
+    const value = raw?.trim().replace(/\/$/, "");
+    if (!value) continue;
+    if (!/^https:\/\/[^\s<>]+$/.test(value)) continue;
+    if (value.includes("vercel.app") && value.includes("<")) continue;
+    return value;
+  }
 
   return null;
 }
@@ -52,6 +63,23 @@ async function tg(method: string, payload: unknown) {
   }
 }
 
+// Сообщение важнее кнопки: если клавиатуру Telegram отверг — шлём без неё.
+async function send(chatId: number, text: string, keyboard: unknown) {
+  if (keyboard) {
+    const first: any = await tg("sendMessage", {
+      chat_id: chatId,
+      text,
+      reply_markup: keyboard,
+    });
+    if (first?.ok) return first;
+
+    const retry = await tg("sendMessage", { chat_id: chatId, text });
+    return { keyboard_failed: first, plain: retry };
+  }
+
+  return tg("sendMessage", { chat_id: chatId, text });
+}
+
 export async function POST(req: NextRequest) {
   if (!botToken()) {
     return NextResponse.json(
@@ -79,24 +107,11 @@ export async function POST(req: NextRequest) {
     ? { inline_keyboard: [[{ text: "Открыть", web_app: { url } }]] }
     : undefined;
 
-  let sent: unknown = null;
+  // На любое сообщение человек должен получить ответ — иначе кажется, что бот сломан
+  const body = text.startsWith("/start") ? START_TEXT : HELP_TEXT;
+  const sent = await send(chatId, body, keyboard);
 
-  if (text.startsWith("/start")) {
-    sent = await tg("sendMessage", {
-      chat_id: chatId,
-      text: START_TEXT,
-      reply_markup: keyboard,
-    });
-  } else if (text.startsWith("/help") || text === "") {
-    sent = await tg("sendMessage", {
-      chat_id: chatId,
-      text: HELP_TEXT,
-      reply_markup: keyboard,
-    });
-  }
-
-  // Отдаём результат отправки, чтобы ошибку Telegram было видно снаружи
-  return NextResponse.json({ ok: true, sent });
+  return NextResponse.json({ ok: true, appUrl: url, sent });
 }
 
 // Telegram иногда проверяет эндпоинт GET-запросом
