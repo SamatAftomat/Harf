@@ -10,7 +10,7 @@ import FillGapExercise from '@/components/exercises/FillGapExercise'
 import MatchPairsExercise from '@/components/exercises/MatchPairsExercise'
 import ChooseSpellingExercise from '@/components/exercises/ChooseSpellingExercise'
 import BuildSentenceExercise from '@/components/exercises/BuildSentenceExercise'
-import Dallah from '@/components/Dallah'
+
 
 type Exercise =
 	| {
@@ -107,7 +107,6 @@ export default function LessonPage() {
 
 	const current = exercises[idx]
 	const progress = exercises.length > 0 ? (idx / exercises.length) * 100 : 0
-	const fill = exercises.length > 0 ? correctCount / exercises.length : 0
 
 	const wordId = useMemo(() => {
 		if (!current) return undefined
@@ -234,11 +233,7 @@ export default function LessonPage() {
 			<main className="relative flex min-h-dvh flex-col items-center justify-center px-6 text-center">
 				<div className="pattern pointer-events-none absolute inset-0" />
 				<div className="relative z-10 flex flex-col items-center gap-5">
-					<Dallah
-						fill={fill}
-						size={130}
-					/>
-					<div className="flex h-20 w-20 items-center justify-center rounded-full bg-success/15 text-4xl text-success">
+					<div className="flex h-32 w-32 items-center justify-center rounded-full bg-success/15 text-7xl">
 						🏆
 					</div>
 					<h2 className="text-2xl font-bold text-emerald-deep">
