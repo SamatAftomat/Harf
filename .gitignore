@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.env*
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+.playwright-mcp
+
+# Исходники контента (учебники и словари) — в репозиторий не нужны
+content/books/
+content/dictionaries/

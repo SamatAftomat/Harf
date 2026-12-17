@@ -1,0 +1,1032 @@
+[
+  {
+    "ar": "السَّلَامُ عَلَيْكُمْ",
+    "ar_plain": "السلام عليكم",
+    "ru": "мир вам (приветствие)",
+    "transcription": "ас-саляму алейкум",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "وَعَلَيْكُمُ السَّلَامُ",
+    "ar_plain": "وعليكم السلام",
+    "ru": "и вам мир (ответ)",
+    "transcription": "ва алейкум ассалам",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "سَلَامٌ",
+    "ar_plain": "سلام",
+    "ru": "мир",
+    "transcription": "салям",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "صَبَاحُ الْخَيْرِ",
+    "ar_plain": "صباح الخير",
+    "ru": "доброе утро",
+    "transcription": "сабах аль-хайр",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "صَبَاحُ النُّورِ",
+    "ar_plain": "صباح النور",
+    "ru": "утро света (ответ на утро)",
+    "transcription": "сабах ан-нур",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "مَسَاءُ الْخَيْرِ",
+    "ar_plain": "مساء الخير",
+    "ru": "добрый вечер",
+    "transcription": "маса аль-хайр",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "مَسَاءُ النُّورِ",
+    "ar_plain": "مساء النور",
+    "ru": "вечер света (ответ на вечер)",
+    "transcription": "маса ан-нур",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "كَيْفَ حَالُكَ؟",
+    "ar_plain": "كيف حالك؟",
+    "ru": "как дела? (м.)",
+    "transcription": "кайфа халюк?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "كَيْفَ حَالُكِ؟",
+    "ar_plain": "كيف حالكِ؟",
+    "ru": "как дела? (ж.)",
+    "transcription": "кайфа халюки?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "الْحَمْدُ لِلَّهِ",
+    "ar_plain": "الحمد لله",
+    "ru": "хвала Аллаху (у меня всё хорошо)",
+    "transcription": "аль-хамду ли-Ллях",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "بِخَيْرٍ، شُكْرًا",
+    "ar_plain": "بخير، شكرا",
+    "ru": "хорошо, спасибо",
+    "transcription": "би-хайр, шукран",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "وَأَنْتَ؟",
+    "ar_plain": "وأنت؟",
+    "ru": "а ты? (м.)",
+    "transcription": "ва анта?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "وَأَنْتِ؟",
+    "ar_plain": "وأنتِ؟",
+    "ru": "а ты? (ж.)",
+    "transcription": "ва анти?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "مَا اسْمُكَ؟",
+    "ar_plain": "ما اسمك؟",
+    "ru": "как тебя зовут? (м.)",
+    "transcription": "ма исмук?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "اسْمِي",
+    "ar_plain": "اسمي",
+    "ru": "меня зовут…",
+    "transcription": "исми",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "تَشَرَّفْنَا",
+    "ar_plain": "تشرفنا",
+    "ru": "рад знакомству",
+    "transcription": "ташарафна",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "شُكْرًا",
+    "ar_plain": "شكرا",
+    "ru": "спасибо",
+    "transcription": "шукран",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "شُكْرًا جَزِيلًا",
+    "ar_plain": "شكرا جزيلا",
+    "ru": "большое спасибо",
+    "transcription": "шукран джазилян",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "الْعَفْوُ",
+    "ar_plain": "العفو",
+    "ru": "пожалуйста (это не что)",
+    "transcription": "аль-афв",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "عَفْوًا",
+    "ar_plain": "عفوًا",
+    "ru": "извините",
+    "transcription": "афван",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "مِنْ فَضْلِكَ",
+    "ar_plain": "من فضلك",
+    "ru": "пожалуйста (м.)",
+    "transcription": "мин фадлик",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "مِنْ فَضْلِكِ",
+    "ar_plain": "من فضلكِ",
+    "ru": "пожалуйста (ж.)",
+    "transcription": "мин фадликИ",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "لَوْ سَمَحْت",
+    "ar_plain": "لو سمحت",
+    "ru": "извините (обращение)",
+    "transcription": "лав самаХт",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "تَفَضَّلْ",
+    "ar_plain": "تفضل",
+    "ru": "пожалуйста (прошу)",
+    "transcription": "тафаддаль",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "نَعَمْ",
+    "ar_plain": "نعم",
+    "ru": "да",
+    "transcription": "аам",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "لَا",
+    "ar_plain": "لا",
+    "ru": "нет",
+    "transcription": "ля",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "interjection",
+    "source": "generated"
+  },
+  {
+    "ar": "آسِفٌ",
+    "ar_plain": "آسف",
+    "ru": "мне жаль (м.)",
+    "transcription": "асиф",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "adjective",
+    "source": "generated"
+  },
+  {
+    "ar": "آسِفَةٌ",
+    "ar_plain": "آسفة",
+    "ru": "мне жаль (ж.)",
+    "transcription": "асифа",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "adjective",
+    "source": "generated"
+  },
+  {
+    "ar": "لَا بَأْسَ",
+    "ar_plain": "لا بأس",
+    "ru": "ничего (не беспокойся)",
+    "transcription": "ля баъс",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "أَعْتَذِرُ",
+    "ar_plain": "أعتذر",
+    "ru": "я извиняюсь",
+    "transcription": "аатазир",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "verb",
+    "source": "generated"
+  },
+  {
+    "ar": "مُؤَسَّفٌ",
+    "ar_plain": "مؤسف",
+    "ru": "сожалею",
+    "transcription": "му'ассиф",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "adjective",
+    "source": "generated"
+  },
+  {
+    "ar": "مُمْتَنٌّ",
+    "ar_plain": "ممتن",
+    "ru": "благодарен",
+    "transcription": "мумтанн",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "adjective",
+    "source": "generated"
+  },
+  {
+    "ar": "بِلَا سَبَب",
+    "ar_plain": "بلا سبب",
+    "ru": "не за что",
+    "transcription": "биля сабаб",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "شُكْرًا لَكَ",
+    "ar_plain": "شكرا لك",
+    "ru": "спасибо тебе (м.)",
+    "transcription": "шукран ляк",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "وَاحِدٌ",
+    "ar_plain": "واحد",
+    "ru": "один",
+    "transcription": "вахид",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "اثْنَانِ",
+    "ar_plain": "اثنان",
+    "ru": "два",
+    "transcription": "иснан",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "ثَلَاثَةٌ",
+    "ar_plain": "ثلاثة",
+    "ru": "три",
+    "transcription": "тáлата",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "أَرْبَعَةٌ",
+    "ar_plain": "أربعة",
+    "ru": "четыре",
+    "transcription": "арба'а",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "خَمْسَةٌ",
+    "ar_plain": "خمسة",
+    "ru": "пять",
+    "transcription": "хамса",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "سِتَّةٌ",
+    "ar_plain": "ستة",
+    "ru": "шесть",
+    "transcription": "ситта",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "سَبْعَةٌ",
+    "ar_plain": "سبعة",
+    "ru": "семь",
+    "transcription": "са'а",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "ثَمَانِيَةٌ",
+    "ar_plain": "ثمانية",
+    "ru": "восемь",
+    "transcription": "самания",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "تِسْعَةٌ",
+    "ar_plain": "تسعة",
+    "ru": "девять",
+    "transcription": "ти'а",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "عَشَرَةٌ",
+    "ar_plain": "عشرة",
+    "ru": "десять",
+    "transcription": "ашара",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "ثَلَاثُونَ",
+    "ar_plain": "ثلاثون",
+    "ru": "тридцать",
+    "transcription": "тáлуна",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "أَرْبَعُونَ",
+    "ar_plain": "أربعون",
+    "ru": "сорок",
+    "transcription": "арба'ун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "خَمْسُونَ",
+    "ar_plain": "خمسون",
+    "ru": "пятьдесят",
+    "transcription": "хамсун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "سِتُّونَ",
+    "ar_plain": "ستون",
+    "ru": "шестьдесят",
+    "transcription": "ситтун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "سَبْعُونَ",
+    "ar_plain": "سبعون",
+    "ru": "семьдесят",
+    "transcription": "са'ун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "ثَمَانُونَ",
+    "ar_plain": "ثمانون",
+    "ru": "восемьдесят",
+    "transcription": "саманун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "تِسْعُونَ",
+    "ar_plain": "تسعون",
+    "ru": "девяносто",
+    "transcription": "ти'ун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "مِائَةٌ",
+    "ar_plain": "مائة",
+    "ru": "сто",
+    "transcription": "ми'а",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "generated"
+  },
+  {
+    "ar": "كَمْ",
+    "ar_plain": "كم",
+    "ru": "сколько",
+    "transcription": "кам",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "interrogative",
+    "source": "generated"
+  },
+  {
+    "ar": "عِنْدِي",
+    "ar_plain": "عندي",
+    "ru": "у меня есть",
+    "transcription": "инди",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "phrase",
+    "source": "generated"
+  },
+  {
+    "ar": "عُمْرُكَ",
+    "ar_plain": "عمرك",
+    "ru": "твой возраст (м.)",
+    "transcription": "умрук",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "أَبٌ",
+    "ar_plain": "أب",
+    "ru": "отец",
+    "transcription": "абун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "أُمٌّ",
+    "ar_plain": "أم",
+    "ru": "мать",
+    "transcription": "уммун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "أَخٌ",
+    "ar_plain": "أخ",
+    "ru": "брат",
+    "transcription": "ахун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "أُخْتٌ",
+    "ar_plain": "أخت",
+    "ru": "сестра",
+    "transcription": "ухтун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "وَالِدٌ",
+    "ar_plain": "والد",
+    "ru": "отец (канц.)",
+    "transcription": "валидун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "وَالِدَةٌ",
+    "ar_plain": "والدة",
+    "ru": "мать (канц.)",
+    "transcription": "валидатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "اِبْنٌ",
+    "ar_plain": "ابن",
+    "ru": "сын",
+    "transcription": "ибнун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "اِبْنَةٌ",
+    "ar_plain": "ابنة",
+    "ru": "дочь",
+    "transcription": "ибнатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "زَوْجٌ",
+    "ar_plain": "زوج",
+    "ru": "муж",
+    "transcription": "зауджун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "زَوْجَةٌ",
+    "ar_plain": "زوجة",
+    "ru": "жена",
+    "transcription": "зауджатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "عَائِلَةٌ",
+    "ar_plain": "عائلة",
+    "ru": "семья",
+    "transcription": "а'иля",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "جَدٌّ",
+    "ar_plain": "جد",
+    "ru": "дедушка",
+    "transcription": "джаддун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "جَدَّةٌ",
+    "ar_plain": "جدة",
+    "ru": "бабушка",
+    "transcription": "джаддатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "صَدِيقٌ",
+    "ar_plain": "صديق",
+    "ru": "друг",
+    "transcription": "садикун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "عَمٌّ",
+    "ar_plain": "عم",
+    "ru": "дядя (по отцу)",
+    "transcription": "аммун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "عَمَّةٌ",
+    "ar_plain": "عمة",
+    "ru": "тётя (по отцу)",
+    "transcription": "амматуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "خَالَةٌ",
+    "ar_plain": "خالة",
+    "ru": "тётя (по матери)",
+    "transcription": "халатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "وَلَدٌ",
+    "ar_plain": "ولد",
+    "ru": "мальчик",
+    "transcription": "валадун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "بِنْتٌ",
+    "ar_plain": "بنت",
+    "ru": "девочка",
+    "transcription": "бинтуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "رَجُلٌ",
+    "ar_plain": "رجل",
+    "ru": "мужчина",
+    "transcription": "раджулун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "اِمْرَأَةٌ",
+    "ar_plain": "امرأة",
+    "ru": "женщина",
+    "transcription": "имра'атуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "طِفْلٌ",
+    "ar_plain": "طفل",
+    "ru": "ребёнок",
+    "transcription": "тифлун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "شَقِيٌّ",
+    "ar_plain": "شقيق",
+    "ru": "брат (канц.)",
+    "transcription": "шакиййун",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "شَقِيقَةٌ",
+    "ar_plain": "شقيقة",
+    "ru": "сестра (канц.)",
+    "transcription": "шакийкатуна",
+    "level": "A1",
+    "topic": "family",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "بَيْتٌ",
+    "ar_plain": "بيت",
+    "ru": "дом",
+    "transcription": "байтун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "غُرْفَةٌ",
+    "ar_plain": "غرفة",
+    "ru": "комната",
+    "transcription": "гу르фатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "بَابٌ",
+    "ar_plain": "باب",
+    "ru": "дверь",
+    "transcription": "бабун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "نَافِذَةٌ",
+    "ar_plain": "نافذة",
+    "ru": "окно",
+    "transcription": "нафизатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "مَطْبَخٌ",
+    "ar_plain": "مطبخ",
+    "ru": "кухня",
+    "transcription": "матбаХун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "حَمَّامٌ",
+    "ar_plain": "حمام",
+    "ru": "ванная",
+    "transcription": "хамма́мун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "طَاوِلَةٌ",
+    "ar_plain": "طاولة",
+    "ru": "стол",
+    "transcription": "та'иля",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "كُرْسِيٌّ",
+    "ar_plain": "كرسي",
+    "ru": "стул",
+    "transcription": "курсиййун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "سَرِيرٌ",
+    "ar_plain": "سرير",
+    "ru": "кровать",
+    "transcription": "сарирун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "مِفْتَاحٌ",
+    "ar_plain": "مفتاح",
+    "ru": "ключ",
+    "transcription": "мифтахун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "شُقَّةٌ",
+    "ar_plain": "شقة",
+    "ru": "квартира",
+    "transcription": "шуққатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "طَابِقٌ",
+    "ar_plain": "طابق",
+    "ru": "этаж",
+    "transcription": "табикун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "حَدِيقَةٌ",
+    "ar_plain": "حديقة",
+    "ru": "сад",
+    "transcription": "хадикатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "مِرْآةٌ",
+    "ar_plain": "مرآة",
+    "ru": "зеркало",
+    "transcription": "миръатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "فَوْقَ",
+    "ar_plain": "فوق",
+    "ru": "над, сверху",
+    "transcription": "фаук",
+    "level": "A1",
+    "topic": "home",
+    "pos": "preposition",
+    "source": "generated"
+  },
+  {
+    "ar": "تَحْتَ",
+    "ar_plain": "تحت",
+    "ru": "под, снизу",
+    "transcription": "тахта",
+    "level": "A1",
+    "topic": "home",
+    "pos": "preposition",
+    "source": "generated"
+  },
+  {
+    "ar": "أَمَامَ",
+    "ar_plain": "أمام",
+    "ru": "перед, впереди",
+    "transcription": "амама",
+    "level": "A1",
+    "topic": "home",
+    "pos": "preposition",
+    "source": "generated"
+  },
+  {
+    "ar": "خَلْفَ",
+    "ar_plain": "خلف",
+    "ru": "за, позади",
+    "transcription": "Хальфа",
+    "level": "A1",
+    "topic": "home",
+    "pos": "preposition",
+    "source": "generated"
+  },
+  {
+    "ar": "حَائِطٌ",
+    "ar_plain": "حائط",
+    "ru": "стена",
+    "transcription": "Ха'итун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "سَقْفٌ",
+    "ar_plain": "سقف",
+    "ru": "потолок",
+    "transcription": "сақфун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "مِصْبَاحٌ",
+    "ar_plain": "مصباح",
+    "ru": "лампа",
+    "transcription": "мисбахун",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "ثَلَّاجَةٌ",
+    "ar_plain": "ثلاجة",
+    "ru": "холодильник",
+    "transcription": "тálладжатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "كَنْبَةٌ",
+    "ar_plain": "كنبة",
+    "ru": "диван",
+    "transcription": "канбатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  },
+  {
+    "ar": "خِزَانَةٌ",
+    "ar_plain": "خزانة",
+    "ru": "шкаф",
+    "transcription": "хизанатуна",
+    "level": "A1",
+    "topic": "home",
+    "pos": "noun",
+    "source": "generated"
+  }
+]
