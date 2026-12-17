@@ -10,11 +10,12 @@ import {
 import { eq } from 'drizzle-orm'
 import wordsData from '../content/words-a1.json'
 import sentencesData from '../content/sentences-a1.json'
+import helpersData from '../content/helpers-a1.json'
 
 // Наполнение уроков из JSON-контента.
-// 5 тем (приветствие, вежливость, числа, семья, дом) → 15 уроков с контентом,
+// 5 тем (приветствие, вежливость, числа, семья, дом) → короткие уроки,
 // остальные уроки до 80 — заглушки «Скоро» (без упражнений).
-// Спираль: каждый урок также повторяет 2–3 слова предыдущего урока темы.
+// Спираль: каждый урок также повторяет до 3 слов предыдущего урока темы.
 
 const TOPICS: { slug: string; titles: string[] }[] = [
 	{
@@ -37,14 +38,29 @@ const TOPICS: { slug: string; titles: string[] }[] = [
 ]
 
 const TOTAL_LESSONS = 80
+const TOPIC_ORDER = new Map(TOPICS.map((topic, index) => [topic.slug, index]))
 
 // Делим массив на k частей (первые части чуть крупнее не нужны —
 // делим равномерно, остаток в последние части).
-function chunk<T>(arr: T[], k: number): T[][] {
-	const size = Math.ceil(arr.length / k)
+function chunk<T>(arr: T[], size: number): T[][] {
 	const res: T[][] = []
 	for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size))
 	return res
+}
+
+function normalizeToken(value: string) {
+	return value
+		.normalize('NFD')
+		.replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+		.replace(/[؟،,.!?]/g, '')
+		.trim()
+}
+
+function sentenceUsesKnownTokens(sentence: { blocks: string | string[] }, knownTokens: Set<string>) {
+	const blocks = typeof sentence.blocks === 'string' ? (JSON.parse(sentence.blocks) as string[]) : sentence.blocks
+	return blocks.every(block =>
+		block.split(/\s+/).every(token => knownTokens.has(normalizeToken(token)))
+	)
 }
 
 async function main() {
@@ -102,20 +118,58 @@ async function main() {
 	console.log('Собираю уроки...')
 	let orderNum = 1
 	let contentLessons = 0
+	const taughtTokens = new Set<string>()
+	const helperTokensByFirstTopic = new Map<number, string[]>()
+	for (const helper of helpersData as any[]) {
+		for (const token of helper.ar_plain.split(/\s+/).map(normalizeToken)) {
+			const firstTopic = Math.min(
+				...insertedSentences
+					.filter(sentence => {
+						const blocks = JSON.parse(sentence.blocks) as string[]
+						return blocks.some(block => normalizeToken(block) === token)
+					})
+					.map(sentence => TOPIC_ORDER.get(sentence.topic) ?? TOPICS.length)
+			)
+			if (Number.isFinite(firstTopic)) {
+				helperTokensByFirstTopic.set(firstTopic, [
+					...(helperTokensByFirstTopic.get(firstTopic) ?? []),
+					token
+				])
+			}
+		}
+	}
 
 	for (const topic of TOPICS) {
 		const topicWords = insertedWords.filter(w => w.topic === topic.slug)
 		const topicSentences = insertedSentences.filter(s => s.topic === topic.slug)
-		const wordChunks = chunk(topicWords, topic.titles.length)
+		const wordChunks = chunk(topicWords, 3)
+		const lessonCount = wordChunks.length
+		const topicIndex = TOPIC_ORDER.get(topic.slug) ?? 0
+		for (const [firstTopic, tokens] of helperTokensByFirstTopic) {
+			if (firstTopic <= topicIndex) tokens.forEach(token => taughtTokens.add(token))
+		}
 
-		for (let li = 0; li < topic.titles.length; li++) {
+		for (let li = 0; li < lessonCount; li++) {
+			const newWords = wordChunks[li] ?? []
+			const availableTokens = new Set(taughtTokens)
+			for (const w of newWords) {
+				for (const token of w.arPlain.split(/\s+/)) {
+					const normalized = normalizeToken(token)
+					availableTokens.add(normalized)
+					taughtTokens.add(normalized)
+				}
+			}
+			const availableSentences = topicSentences.filter(s => sentenceUsesKnownTokens(s, availableTokens))
+			const fillSentence = availableSentences[li * 2]
+			const buildSentence = availableSentences[li * 2 + 1]
+
 			const lessonRows = await db
 				.insert(lessons)
 				.values({
 					level: 'A1',
 					orderNum,
 					type: 'new',
-					title: topic.titles[li],
+				title: topic.titles[li] ?? `${topic.titles[topic.titles.length - 1]} · ${li + 1}`,
 					topic: topic.slug
 				})
 				.returning()
@@ -123,7 +177,6 @@ async function main() {
 			orderNum++
 			contentLessons++
 
-			const newWords = wordChunks[li] ?? []
 			const prevWords = li > 0 ? (wordChunks[li - 1] ?? []) : []
 			const items: (typeof lessonItems.$inferInsert)[] = []
 			const addWord = (wordId: number, type: string) =>
@@ -134,14 +187,10 @@ async function main() {
 					exerciseType: type
 				})
 
-			// Новые слова: до 5 — в «соедини пары», остальные — в перевод/написание
-			for (const w of newWords.slice(0, 5)) addWord(w.id, 'match_pairs')
-			for (const w of newWords.slice(5, 7)) addWord(w.id, 'translate')
-			if (newWords.length <= 5) {
-				if (newWords[0]) addWord(newWords[0].id, 'choose_spelling')
-			} else if (newWords[7]) {
-				addWord(newWords[7].id, 'choose_spelling')
-			}
+			// До трёх новых карточечных слов: пары и один закрепляющий тип.
+			for (const w of newWords) addWord(w.id, 'match_pairs')
+			if (newWords[0]) addWord(newWords[0].id, 'translate')
+			if (newWords[1]) addWord(newWords[1].id, 'choose_spelling')
 
 			// Спираль: 2–3 слова предыдущего урока, чередуем типы
 			prevWords.slice(0, 3).forEach((w, i) => {
@@ -149,8 +198,6 @@ async function main() {
 			})
 
 			// Два предложения на урок: пропуск + сборка фразы
-			const fillSentence = topicSentences[li * 2]
-			const buildSentence = topicSentences[li * 2 + 1]
 			if (fillSentence) {
 				items.push({
 					lessonId: lesson.id,

@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "db:push": "drizzle-kit push",
-    "seed": "tsx scripts/seed.ts"
+    "validate-content": "tsx scripts/validate-content.ts",
+    "seed": "npm run validate-content && tsx scripts/seed.ts",
+    "content:build": "npm run seed"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
