@@ -26,21 +26,34 @@ function appUrl(): string | null {
   return null;
 }
 
-async function tg(method: string, payload: unknown) {
-  const token = process.env.BOT_TOKEN;
-  if (!token) return;
+// Обрезаем токен: часто его вставляют в env с пробелом или переносом строки,
+// тогда запрос к Telegram уходит на битый URL и бот молча ничего не отправляет.
+function botToken(): string | null {
+  const raw = process.env.BOT_TOKEN;
+  if (!raw) return null;
+  const token = raw.replace(/\s+/g, "");
+  return token.length > 0 ? token : null;
+}
 
-  await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  }).catch(() => {
-    // сеть на стороне Telegram — молча игнорируем, чтобы не ронять ответ
-  });
+async function tg(method: string, payload: unknown) {
+  const token = botToken();
+  if (!token) return { ok: false, description: "BOT_TOKEN is empty" } as const;
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    return data ?? { ok: res.ok };
+  } catch (e) {
+    return { ok: false, description: String(e) } as const;
+  }
 }
 
 export async function POST(req: NextRequest) {
-  if (!process.env.BOT_TOKEN) {
+  if (!botToken()) {
     return NextResponse.json(
       { ok: false, error: "BOT_TOKEN is not set" },
       { status: 500 }
@@ -66,21 +79,24 @@ export async function POST(req: NextRequest) {
     ? { inline_keyboard: [[{ text: "Открыть", web_app: { url } }]] }
     : undefined;
 
+  let sent: unknown = null;
+
   if (text.startsWith("/start")) {
-    await tg("sendMessage", {
+    sent = await tg("sendMessage", {
       chat_id: chatId,
       text: START_TEXT,
       reply_markup: keyboard,
     });
   } else if (text.startsWith("/help") || text === "") {
-    await tg("sendMessage", {
+    sent = await tg("sendMessage", {
       chat_id: chatId,
       text: HELP_TEXT,
       reply_markup: keyboard,
     });
   }
 
-  return NextResponse.json({ ok: true });
+  // Отдаём результат отправки, чтобы ошибку Telegram было видно снаружи
+  return NextResponse.json({ ok: true, sent });
 }
 
 // Telegram иногда проверяет эндпоинт GET-запросом
