@@ -67,30 +67,73 @@ export default function Onboarding() {
 
   if (phase === "intro") {
     return (
-      <main className="relative flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+      <main className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-10 text-center">
         <div className="pattern pointer-events-none absolute inset-0" />
-        <div className="relative z-10 flex flex-col items-center gap-6">
+
+        <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-5">
           <div
-            className="flex h-28 w-28 items-center justify-center rounded-3xl bg-emerald-deep shadow-lg"
+            className="flex h-24 w-24 items-center justify-center rounded-3xl bg-emerald-deep shadow-lg"
             aria-label="Harf"
           >
-            <span className="ar text-5xl font-bold text-white">حرف</span>
+            <span className="ar text-4xl font-bold text-white">حرف</span>
           </div>
-          <p className="max-w-xs text-muted">
-            Учим арабский с нуля. Короткие уроки, живая лексика и понятный прогресс.
+
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold leading-tight">
+              Добро пожаловать в Harf
+            </h1>
+            <p className="text-muted">
+              Здесь ты учишься читать и говорить по-арабски — с самого нуля,
+              маленькими шагами.
+            </p>
+          </div>
+
+          <ul className="w-full space-y-3 rounded-3xl border-2 border-black/10 bg-card px-5 py-4 text-left">
+            <li className="flex gap-3">
+              <span className="text-emerald-deep">◆</span>
+              <span className="text-sm">
+                Короткие уроки: несколько новых слов за раз, без перегруза
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span className="text-emerald-deep">◆</span>
+              <span className="text-sm">
+                Настоящая лексика: приветствия, знакомство, числа, быт
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span className="text-emerald-deep">◆</span>
+              <span className="text-sm">
+                Повторения приходят сами — слова остаются в памяти
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span className="text-emerald-deep">◆</span>
+              <span className="text-sm">
+                Прогресс видно на карте уроков и в профиле
+              </span>
+            </li>
+          </ul>
+
+          <p className="rounded-2xl bg-brass/10 px-4 py-3 text-left text-xs text-muted">
+            Harf в активной разработке: часть уроков и функций ещё в работе,
+            поэтому кое-что может меняться между визитами.
           </p>
-          <button
-            onClick={startTest}
-            className="w-full rounded-2xl bg-emerald-deep px-6 py-4 text-lg font-semibold text-white shadow-md active:scale-[0.98] transition"
-          >
-            Начать
-          </button>
-          <button
-            onClick={() => router.push("/learn")}
-            className="text-sm text-muted underline"
-          >
-            Пропустить тест
-          </button>
+
+          <div className="flex w-full flex-col gap-3">
+            <button
+              onClick={startTest}
+              className="w-full rounded-2xl bg-emerald-deep px-6 py-4 text-lg font-semibold text-white shadow-md active:scale-[0.98] transition"
+            >
+              Начать
+            </button>
+            <button
+              onClick={() => router.push("/learn")}
+              className="text-sm text-muted underline"
+            >
+              Пропустить тест
+            </button>
+          </div>
         </div>
       </main>
     );
