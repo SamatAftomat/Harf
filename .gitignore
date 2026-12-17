@@ -6,6 +6,7 @@ out
 *.db-shm
 *.db-wal
 .env*
+!.env.example
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
