@@ -1,21 +1,31 @@
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createClient, type Client } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import path from "path";
+import { loadEnv } from "@/lib/env";
 
-// Единый экземпляр БД. Путь к файлу — в корне проекта.
-const dbPath = path.join(process.cwd(), "harf.db");
+// Загружаем .env до чтения переменных — нужно для скриптов (seed, drizzle-kit)
+loadEnv();
 
+// Единый клиент БД.
+// - прод (Vercel) — удалённая libSQL/Turso из TURSO_DATABASE_URL
+// - локально — файл harf.db рядом с проектом
+const remoteUrl = process.env.TURSO_DATABASE_URL?.trim();
+const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+const localPath = path.join(process.cwd(), "harf.db").replace(/\\/g, "/");
+const url = remoteUrl ? remoteUrl : `file:${localPath}`;
+
+// В dev-режиме HMR пересоздаёт модули — держим один клиент в globalThis
 const globalForDb = globalThis as unknown as {
-  sqlite?: Database.Database;
+  libsql?: Client;
 };
 
-const sqlite = globalForDb.sqlite ?? new Database(dbPath);
-sqlite.pragma("journal_mode = WAL");
+const client = globalForDb.libsql ?? createClient({ url, authToken });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForDb.sqlite = sqlite;
+  globalForDb.libsql = client;
 }
 
-export const db = drizzle(sqlite, { schema });
+export const db = drizzle(client, { schema });
 export { schema };

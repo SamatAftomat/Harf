@@ -1,11 +1,17 @@
 import type { Config } from "drizzle-kit";
+import { loadEnv } from "./src/lib/env";
 
-// Локально — SQLite. При переезде на Neon/Postgres меняются dialect + dbCredentials.
+// Локально — SQLite-файл harf.db, на хостинге — Turso (libSQL).
+loadEnv();
+
+const remoteUrl = process.env.TURSO_DATABASE_URL?.trim();
+
 export default {
   schema: "./src/db/schema.ts",
   out: "./drizzle",
-  dialect: "sqlite",
+  dialect: "turso",
   dbCredentials: {
-    url: "./harf.db",
+    url: remoteUrl || "file:harf.db",
+    authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
   },
 } satisfies Config;
