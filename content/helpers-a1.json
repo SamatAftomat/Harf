@@ -1,77 +1,534 @@
 [
-  { "key": "ana", "ar": "أَنَا", "ar_plain": "أنا", "ru": "я", "role": "pronoun" },
-  { "key": "anta", "ar": "أَنْتَ", "ar_plain": "أنت", "ru": "ты (м.)", "role": "pronoun" },
-  { "key": "anti", "ar": "أَنْتِ", "ar_plain": "أنتِ", "ru": "ты (ж.)", "role": "pronoun" },
-  { "key": "hadha", "ar": "هَذَا", "ar_plain": "هذا", "ru": "это (м.)", "role": "demonstrative" },
-  { "key": "hadhihi", "ar": "هَذِهِ", "ar_plain": "هذه", "ru": "это (ж.)", "role": "demonstrative" },
-  { "key": "wa", "ar": "وَ", "ar_plain": "و", "ru": "и", "role": "conjunction" },
-  { "key": "fi", "ar": "فِي", "ar_plain": "في", "ru": "в", "role": "preposition" },
-  { "key": "ila", "ar": "إِلَى", "ar_plain": "إلى", "ru": "к, в", "role": "preposition" },
-  { "key": "min", "ar": "مِنْ", "ar_plain": "من", "ru": "из, от", "role": "preposition" },
-  { "key": "ma", "ar": "مَا", "ar_plain": "ما", "ru": "что", "role": "question" },
-  { "key": "man", "ar": "مَنْ", "ar_plain": "من", "ru": "кто", "role": "question" },
-  { "key": "hal", "ar": "هَلْ", "ar_plain": "هل", "ru": "ли (вопросительная частица)", "role": "question" },
-  { "key": "aydan", "ar": "أَيْضًا", "ar_plain": "أيضا", "ru": "тоже", "role": "adverb" },
-  { "key": "thumma", "ar": "ثُمَّ", "ar_plain": "ثم", "ru": "затем", "role": "conjunction" },
-  { "key": "ila_al-bayt", "ar": "إِلَى الْبَيْتِ", "ar_plain": "إلى البيت", "ru": "домой, в дом", "role": "phrase" },
-  { "key": "adhhabu", "ar": "أَذْهَبُ", "ar_plain": "أذهب", "ru": "я иду", "role": "verb" },
-  { "key": "audu", "ar": "أَعُودُ", "ar_plain": "أعود", "ru": "я возвращаюсь", "role": "verb" },
-  { "key": "shay", "ar": "شَيْءٌ", "ar_plain": "شيء", "ru": "вещь", "role": "noun" },
-  { "key": "li-ummi", "ar": "لِأُمِّي", "ar_plain": "لأمي", "ru": "мамина; для моей мамы", "role": "possessive" },
-  { "key": "bayti", "ar": "بَيْتِي", "ar_plain": "بيتي", "ru": "мой дом", "role": "possessive" },
-  { "key": "ummī", "ar": "أُمِّي", "ar_plain": "أمي", "ru": "моя мама", "role": "possessive" },
-  { "key": "abī", "ar": "أَبِي", "ar_plain": "أبي", "ru": "мой отец", "role": "possessive" },
-  { "key": "min fadlik", "ar": "مِنْ فَضْلِكَ", "ar_plain": "من فضلك", "ru": "пожалуйста (м.)", "role": "phrase" },
-  { "key": "min fadliki", "ar": "مِنْ فَضْلِكِ", "ar_plain": "من فضلكِ", "ru": "пожалуйста (ж.)", "role": "phrase" },
-  { "key": "al-khayr", "ar": "الْخَيْرِ", "ar_plain": "الخير", "ru": "добро", "role": "noun" },
-  { "key": "jamiian", "ar": "جَمِيعًا", "ar_plain": "جميعا", "ru": "все", "role": "adverb" },
-  { "key": "shukran", "ar": "شُكْرًا", "ar_plain": "شكرا", "ru": "спасибо", "role": "phrase" },
-  { "key": "jazilan", "ar": "جَزِيلًا", "ar_plain": "جزيلا", "ru": "большое количество; очень", "role": "adverb" },
-  { "key": "law", "ar": "لَوْ", "ar_plain": "لو", "ru": "если бы", "role": "particle" },
-  { "key": "samahta", "ar": "سَمَحْتَ", "ar_plain": "سمحت", "ru": "позволил (вежливая формула)", "role": "verb" },
-  { "key": "tatakallamu", "ar": "تَتَكَلَّمُ", "ar_plain": "تتكلم", "ru": "ты говоришь", "role": "verb" },
-  { "key": "al-arabiyya", "ar": "الْعَرَبِيَّةَ", "ar_plain": "العربية", "ru": "арабский язык", "role": "noun" },
-  { "key": "naam", "ar": "نَعَمْ", "ar_plain": "نعم", "ru": "да", "role": "particle" },
-  { "key": "atakallamu", "ar": "أَتَكَلَّمُ", "ar_plain": "أتكلم", "ru": "я говорю", "role": "verb" },
-  { "key": "qalilan", "ar": "قَلِيلًا", "ar_plain": "قليلا", "ru": "немного", "role": "adverb" },
-  { "key": "afwan", "ar": "عَفْوًا", "ar_plain": "عفوا", "ru": "извините", "role": "phrase" },
-  { "key": "hadha khata", "ar": "هَذَا خَطَأٌ", "ar_plain": "هذا خطأ", "ru": "это ошибка", "role": "phrase" },
-  { "key": "min janibi", "ar": "مِنْ جَانِبِي", "ar_plain": "من جانبي", "ru": "с моей стороны", "role": "phrase" },
-  { "key": "la basa", "ar": "لَا بَأْسَ", "ar_plain": "لا بأس", "ru": "ничего страшного", "role": "phrase" },
-  { "key": "sanataallamu", "ar": "سَنَتَعَلَّمُ", "ar_plain": "سنتعلم", "ru": "мы научимся", "role": "verb" },
-  { "key": "maan", "ar": "مَعًا", "ar_plain": "معا", "ru": "вместе", "role": "adverb" },
-  { "key": "kutub", "ar": "كُتُبٌ", "ar_plain": "كتب", "ru": "книги", "role": "noun" },
-  { "key": "ana-mai", "ar": "أَنَا مَعِي", "ar_plain": "أنا معي", "ru": "у меня с собой", "role": "phrase" },
-  { "key": "riyal", "ar": "رِيَالٍ", "ar_plain": "ريال", "ru": "риал", "role": "noun" },
-  { "key": "ashr", "ar": "عَشَرَ", "ar_plain": "عشر", "ru": "десять (форма перед существительным)", "role": "numeral" },
-  { "key": "sana", "ar": "سَنَةً", "ar_plain": "سنة", "ru": "лет; год", "role": "noun" },
-  { "key": "madrasati", "ar": "الْمَدْرَسَةِ", "ar_plain": "المدرسة", "ru": "школа", "role": "noun" },
-  { "key": "taliban", "ar": "طَالِبًا", "ar_plain": "طالبا", "ru": "ученика", "role": "noun" },
-  { "key": "wa-hiya", "ar": "وَهِيَ", "ar_plain": "وهي", "ru": "а она", "role": "pronoun" },
-  { "key": "wa-tilka", "ar": "وَتِلْكَ", "ar_plain": "وتلك", "ru": "а та", "role": "demonstrative" },
-  { "key": "kabira", "ar": "الْكَبِيرَةُ", "ar_plain": "الكبيرة", "ru": "большая", "role": "adjective" },
-  { "key": "al-waladu", "ar": "الْوَلَدُ", "ar_plain": "الولد", "ru": "мальчик", "role": "noun" },
-  { "key": "yusaidu", "ar": "يُسَاعِدُ", "ar_plain": "يساعد", "ru": "помогает", "role": "verb" },
-  { "key": "ummuhu", "ar": "أُمَّهُ", "ar_plain": "أمه", "ru": "его мать", "role": "possessive" },
-  { "key": "wa-imraatun", "ar": "وَامْرَأَةٌ", "ar_plain": "وامرأة", "ru": "и женщина", "role": "noun" },
-  { "key": "wa-tiflun", "ar": "وَطِفْلٌ", "ar_plain": "وطفل", "ru": "и ребёнок", "role": "noun" },
-  { "key": "saghirun", "ar": "صَغِيرٌ", "ar_plain": "صغير", "ru": "маленький", "role": "adjective" },
-  { "key": "al-kitabu", "ar": "الْكِتَابُ", "ar_plain": "الكتاب", "ru": "книга", "role": "noun" },
-  { "key": "ala", "ar": "عَلَى", "ar_plain": "على", "ru": "на", "role": "preposition" },
-  { "key": "al-maidati", "ar": "الطَّاوِلَةِ", "ar_plain": "الطاولة", "ru": "стол", "role": "noun" },
-  { "key": "al-matbakh", "ar": "الْمَطْبَخِ", "ar_plain": "المطبخ", "ru": "кухня", "role": "noun" },
-  { "key": "al-taamu", "ar": "الطَّعَامُ", "ar_plain": "الطعام", "ru": "еда", "role": "noun" },
-  { "key": "jahiz", "ar": "جَاهِزٌ", "ar_plain": "جاهز", "ru": "готов", "role": "adjective" },
-  { "key": "al-qittu", "ar": "الْقِطُّ", "ar_plain": "القط", "ru": "кот", "role": "noun" },
-  { "key": "al-sariri", "ar": "السَّرِيرِ", "ar_plain": "السرير", "ru": "кровать", "role": "noun" },
-  { "key": "al-shaqqatu", "ar": "الشُّقَّةُ", "ar_plain": "الشقة", "ru": "квартира", "role": "noun" },
-  { "key": "al-tabiqi", "ar": "الطَّابَقِ", "ar_plain": "الطابق", "ru": "этаж", "role": "noun" },
-  { "key": "al-thalithi", "ar": "الثَّالِثِ", "ar_plain": "الثالث", "ru": "третий", "role": "adjective" },
-  { "key": "al-sayyaratu", "ar": "السَّيَّارَةُ", "ar_plain": "السيارة", "ru": "машина", "role": "noun" },
-  { "key": "al-misbahu", "ar": "الْمِصْبَاحُ", "ar_plain": "المصباح", "ru": "лампа", "role": "noun" },
-  { "key": "al-saghirati", "ar": "الصَّغِيرَةِ", "ar_plain": "الصغيرة", "ru": "маленькая", "role": "adjective" }
-  ,{ "key": "ya", "ar": "يَا", "ar_plain": "يا", "ru": "о; обращение", "role": "particle" }
-  ,{ "key": "sadiqi", "ar": "صَدِيقِي", "ar_plain": "صديقي", "ru": "мой друг", "role": "possessive" }
-  ,{ "key": "ailati", "ar": "عَائِلَتِي", "ar_plain": "عائلتي", "ru": "моя семья", "role": "possessive" }
-  ,{ "key": "samat", "ar": "سَامَاتٌ", "ar_plain": "سامَات", "ru": "Самат", "role": "name" }
+  {
+    "key": "ana",
+    "ar": "أَنَا",
+    "ar_plain": "أنا",
+    "ru": "я",
+    "role": "pronoun"
+  },
+  {
+    "key": "anta",
+    "ar": "أَنْتَ",
+    "ar_plain": "أنت",
+    "ru": "ты (м.)",
+    "role": "pronoun"
+  },
+  {
+    "key": "anti",
+    "ar": "أَنْتِ",
+    "ar_plain": "أنتِ",
+    "ru": "ты (ж.)",
+    "role": "pronoun"
+  },
+  {
+    "key": "hadha",
+    "ar": "هَذَا",
+    "ar_plain": "هذا",
+    "ru": "это (м.)",
+    "role": "demonstrative"
+  },
+  {
+    "key": "hadhihi",
+    "ar": "هَذِهِ",
+    "ar_plain": "هذه",
+    "ru": "это (ж.)",
+    "role": "demonstrative"
+  },
+  {
+    "key": "wa",
+    "ar": "وَ",
+    "ar_plain": "و",
+    "ru": "и",
+    "role": "conjunction"
+  },
+  {
+    "key": "fi",
+    "ar": "فِي",
+    "ar_plain": "في",
+    "ru": "в",
+    "role": "preposition"
+  },
+  {
+    "key": "ila",
+    "ar": "إِلَى",
+    "ar_plain": "إلى",
+    "ru": "к, в",
+    "role": "preposition"
+  },
+  {
+    "key": "min",
+    "ar": "مِنْ",
+    "ar_plain": "من",
+    "ru": "из, от",
+    "role": "preposition"
+  },
+  {
+    "key": "ma",
+    "ar": "مَا",
+    "ar_plain": "ما",
+    "ru": "что",
+    "role": "question"
+  },
+  {
+    "key": "man",
+    "ar": "مَنْ",
+    "ar_plain": "من",
+    "ru": "кто",
+    "role": "question"
+  },
+  {
+    "key": "hal",
+    "ar": "هَلْ",
+    "ar_plain": "هل",
+    "ru": "ли (вопросительная частица)",
+    "role": "question"
+  },
+  {
+    "key": "aydan",
+    "ar": "أَيْضًا",
+    "ar_plain": "أيضا",
+    "ru": "тоже",
+    "role": "adverb"
+  },
+  {
+    "key": "thumma",
+    "ar": "ثُمَّ",
+    "ar_plain": "ثم",
+    "ru": "затем",
+    "role": "conjunction"
+  },
+  {
+    "key": "ila_al-bayt",
+    "ar": "إِلَى الْبَيْتِ",
+    "ar_plain": "إلى البيت",
+    "ru": "домой, в дом",
+    "role": "phrase"
+  },
+  {
+    "key": "adhhabu",
+    "ar": "أَذْهَبُ",
+    "ar_plain": "أذهب",
+    "ru": "я иду",
+    "role": "verb"
+  },
+  {
+    "key": "audu",
+    "ar": "أَعُودُ",
+    "ar_plain": "أعود",
+    "ru": "я возвращаюсь",
+    "role": "verb"
+  },
+  {
+    "key": "shay",
+    "ar": "شَيْءٌ",
+    "ar_plain": "شيء",
+    "ru": "вещь",
+    "role": "noun"
+  },
+  {
+    "key": "li-ummi",
+    "ar": "لِأُمِّي",
+    "ar_plain": "لأمي",
+    "ru": "мамина; для моей мамы",
+    "role": "possessive"
+  },
+  {
+    "key": "bayti",
+    "ar": "بَيْتِي",
+    "ar_plain": "بيتي",
+    "ru": "мой дом",
+    "role": "possessive"
+  },
+  {
+    "key": "ummī",
+    "ar": "أُمِّي",
+    "ar_plain": "أمي",
+    "ru": "моя мама",
+    "role": "possessive"
+  },
+  {
+    "key": "abī",
+    "ar": "أَبِي",
+    "ar_plain": "أبي",
+    "ru": "мой отец",
+    "role": "possessive"
+  },
+  {
+    "key": "min fadlik",
+    "ar": "مِنْ فَضْلِكَ",
+    "ar_plain": "من فضلك",
+    "ru": "пожалуйста (м.)",
+    "role": "phrase"
+  },
+  {
+    "key": "min fadliki",
+    "ar": "مِنْ فَضْلِكِ",
+    "ar_plain": "من فضلكِ",
+    "ru": "пожалуйста (ж.)",
+    "role": "phrase"
+  },
+  {
+    "key": "al-khayr",
+    "ar": "الْخَيْرِ",
+    "ar_plain": "الخير",
+    "ru": "добро",
+    "role": "noun"
+  },
+  {
+    "key": "jamiian",
+    "ar": "جَمِيعًا",
+    "ar_plain": "جميعا",
+    "ru": "все",
+    "role": "adverb"
+  },
+  {
+    "key": "shukran",
+    "ar": "شُكْرًا",
+    "ar_plain": "شكرا",
+    "ru": "спасибо",
+    "role": "phrase"
+  },
+  {
+    "key": "jazilan",
+    "ar": "جَزِيلًا",
+    "ar_plain": "جزيلا",
+    "ru": "большое количество; очень",
+    "role": "adverb"
+  },
+  {
+    "key": "law",
+    "ar": "لَوْ",
+    "ar_plain": "لو",
+    "ru": "если бы",
+    "role": "particle"
+  },
+  {
+    "key": "samahta",
+    "ar": "سَمَحْتَ",
+    "ar_plain": "سمحت",
+    "ru": "позволил (вежливая формула)",
+    "role": "verb"
+  },
+  {
+    "key": "tatakallamu",
+    "ar": "تَتَكَلَّمُ",
+    "ar_plain": "تتكلم",
+    "ru": "ты говоришь",
+    "role": "verb"
+  },
+  {
+    "key": "al-arabiyya",
+    "ar": "الْعَرَبِيَّةَ",
+    "ar_plain": "العربية",
+    "ru": "арабский язык",
+    "role": "noun"
+  },
+  {
+    "key": "naam",
+    "ar": "نَعَمْ",
+    "ar_plain": "نعم",
+    "ru": "да",
+    "role": "particle"
+  },
+  {
+    "key": "atakallamu",
+    "ar": "أَتَكَلَّمُ",
+    "ar_plain": "أتكلم",
+    "ru": "я говорю",
+    "role": "verb"
+  },
+  {
+    "key": "qalilan",
+    "ar": "قَلِيلًا",
+    "ar_plain": "قليلا",
+    "ru": "немного",
+    "role": "adverb"
+  },
+  {
+    "key": "afwan",
+    "ar": "عَفْوًا",
+    "ar_plain": "عفوا",
+    "ru": "извините",
+    "role": "phrase"
+  },
+  {
+    "key": "hadha khata",
+    "ar": "هَذَا خَطَأٌ",
+    "ar_plain": "هذا خطأ",
+    "ru": "это ошибка",
+    "role": "phrase"
+  },
+  {
+    "key": "min janibi",
+    "ar": "مِنْ جَانِبِي",
+    "ar_plain": "من جانبي",
+    "ru": "с моей стороны",
+    "role": "phrase"
+  },
+  {
+    "key": "la basa",
+    "ar": "لَا بَأْسَ",
+    "ar_plain": "لا بأس",
+    "ru": "ничего страшного",
+    "role": "phrase"
+  },
+  {
+    "key": "sanataallamu",
+    "ar": "سَنَتَعَلَّمُ",
+    "ar_plain": "سنتعلم",
+    "ru": "мы научимся",
+    "role": "verb"
+  },
+  {
+    "key": "maan",
+    "ar": "مَعًا",
+    "ar_plain": "معا",
+    "ru": "вместе",
+    "role": "adverb"
+  },
+  {
+    "key": "kutub",
+    "ar": "كُتُبٌ",
+    "ar_plain": "كتب",
+    "ru": "книги",
+    "role": "noun"
+  },
+  {
+    "key": "ana-mai",
+    "ar": "أَنَا مَعِي",
+    "ar_plain": "أنا معي",
+    "ru": "у меня с собой",
+    "role": "phrase"
+  },
+  {
+    "key": "riyal",
+    "ar": "رِيَالٍ",
+    "ar_plain": "ريال",
+    "ru": "риал",
+    "role": "noun"
+  },
+  {
+    "key": "ashr",
+    "ar": "عَشَرَ",
+    "ar_plain": "عشر",
+    "ru": "десять (форма перед существительным)",
+    "role": "numeral"
+  },
+  {
+    "key": "sana",
+    "ar": "سَنَةً",
+    "ar_plain": "سنة",
+    "ru": "лет; год",
+    "role": "noun"
+  },
+  {
+    "key": "madrasati",
+    "ar": "الْمَدْرَسَةِ",
+    "ar_plain": "المدرسة",
+    "ru": "школа",
+    "role": "noun"
+  },
+  {
+    "key": "taliban",
+    "ar": "طَالِبًا",
+    "ar_plain": "طالبا",
+    "ru": "ученика",
+    "role": "noun"
+  },
+  {
+    "key": "wa-hiya",
+    "ar": "وَهِيَ",
+    "ar_plain": "وهي",
+    "ru": "а она",
+    "role": "pronoun"
+  },
+  {
+    "key": "wa-tilka",
+    "ar": "وَتِلْكَ",
+    "ar_plain": "وتلك",
+    "ru": "а та",
+    "role": "demonstrative"
+  },
+  {
+    "key": "kabira",
+    "ar": "الْكَبِيرَةُ",
+    "ar_plain": "الكبيرة",
+    "ru": "большая",
+    "role": "adjective"
+  },
+  {
+    "key": "al-waladu",
+    "ar": "الْوَلَدُ",
+    "ar_plain": "الولد",
+    "ru": "мальчик",
+    "role": "noun"
+  },
+  {
+    "key": "yusaidu",
+    "ar": "يُسَاعِدُ",
+    "ar_plain": "يساعد",
+    "ru": "помогает",
+    "role": "verb"
+  },
+  {
+    "key": "ummuhu",
+    "ar": "أُمَّهُ",
+    "ar_plain": "أمه",
+    "ru": "его мать",
+    "role": "possessive"
+  },
+  {
+    "key": "wa-imraatun",
+    "ar": "وَامْرَأَةٌ",
+    "ar_plain": "وامرأة",
+    "ru": "и женщина",
+    "role": "noun"
+  },
+  {
+    "key": "wa-tiflun",
+    "ar": "وَطِفْلٌ",
+    "ar_plain": "وطفل",
+    "ru": "и ребёнок",
+    "role": "noun"
+  },
+  {
+    "key": "saghirun",
+    "ar": "صَغِيرٌ",
+    "ar_plain": "صغير",
+    "ru": "маленький",
+    "role": "adjective"
+  },
+  {
+    "key": "al-kitabu",
+    "ar": "الْكِتَابُ",
+    "ar_plain": "الكتاب",
+    "ru": "книга",
+    "role": "noun"
+  },
+  {
+    "key": "ala",
+    "ar": "عَلَى",
+    "ar_plain": "على",
+    "ru": "на",
+    "role": "preposition"
+  },
+  {
+    "key": "al-maidati",
+    "ar": "الطَّاوِلَةِ",
+    "ar_plain": "الطاولة",
+    "ru": "стол",
+    "role": "noun"
+  },
+  {
+    "key": "al-matbakh",
+    "ar": "الْمَطْبَخِ",
+    "ar_plain": "المطبخ",
+    "ru": "кухня",
+    "role": "noun"
+  },
+  {
+    "key": "al-taamu",
+    "ar": "الطَّعَامُ",
+    "ar_plain": "الطعام",
+    "ru": "еда",
+    "role": "noun"
+  },
+  {
+    "key": "jahiz",
+    "ar": "جَاهِزٌ",
+    "ar_plain": "جاهز",
+    "ru": "готов",
+    "role": "adjective"
+  },
+  {
+    "key": "al-qittu",
+    "ar": "الْقِطُّ",
+    "ar_plain": "القط",
+    "ru": "кот",
+    "role": "noun"
+  },
+  {
+    "key": "al-sariri",
+    "ar": "السَّرِيرِ",
+    "ar_plain": "السرير",
+    "ru": "кровать",
+    "role": "noun"
+  },
+  {
+    "key": "al-shaqqatu",
+    "ar": "الشُّقَّةُ",
+    "ar_plain": "الشقة",
+    "ru": "квартира",
+    "role": "noun"
+  },
+  {
+    "key": "al-tabiqi",
+    "ar": "الطَّابَقِ",
+    "ar_plain": "الطابق",
+    "ru": "этаж",
+    "role": "noun"
+  },
+  {
+    "key": "al-thalithi",
+    "ar": "الثَّالِثِ",
+    "ar_plain": "الثالث",
+    "ru": "третий",
+    "role": "adjective"
+  },
+  {
+    "key": "al-sayyaratu",
+    "ar": "السَّيَّارَةُ",
+    "ar_plain": "السيارة",
+    "ru": "машина",
+    "role": "noun"
+  },
+  {
+    "key": "al-misbahu",
+    "ar": "الْمِصْبَاحُ",
+    "ar_plain": "المصباح",
+    "ru": "лампа",
+    "role": "noun"
+  },
+  {
+    "key": "al-saghirati",
+    "ar": "الصَّغِيرَةِ",
+    "ar_plain": "الصغيرة",
+    "ru": "маленькая",
+    "role": "adjective"
+  },
+  {
+    "key": "ya",
+    "ar": "يَا",
+    "ar_plain": "يا",
+    "ru": "о; обращение",
+    "role": "particle"
+  },
+  {
+    "key": "sadiqi",
+    "ar": "صَدِيقِي",
+    "ar_plain": "صديقي",
+    "ru": "мой друг",
+    "role": "possessive"
+  },
+  {
+    "key": "ailati",
+    "ar": "عَائِلَتِي",
+    "ar_plain": "عائلتي",
+    "ru": "моя семья",
+    "role": "possessive"
+  },
+  {
+    "key": "samat",
+    "ar": "سَامَاتٌ",
+    "ar_plain": "سامَات",
+    "ru": "Самат",
+    "role": "name"
+  },
+  {
+    "key": "la",
+    "ar": "لَا",
+    "ar_plain": "لا",
+    "ru": "нет; не",
+    "role": "particle"
+  }
 ]

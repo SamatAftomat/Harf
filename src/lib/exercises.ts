@@ -1,6 +1,6 @@
 import { db } from '@/db'
 import { words, sentences, lessonItems, lessons } from '@/db/schema'
-import { eq, lte, inArray } from 'drizzle-orm'
+import { eq, lte, lt, inArray } from 'drizzle-orm'
 import { getDueWords } from '@/lib/session'
 
 // Транскрипция русскими буквами показывается только во флешкартах урока,
@@ -118,6 +118,36 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		for (const t of w.ar.split(' ')) knownTokens.add(t.trim())
 	}
 
+	// Новые слова урока — те, что не встречались в уроках до текущего.
+	// Именно они попадают во флешкарты; слова для повторения — нет.
+	const previousLessonRows = await db
+		.select({ id: lessons.id })
+		.from(lessons)
+		.where(lt(lessons.orderNum, lesson.orderNum))
+	const previousItems = previousLessonRows.length
+		? await db
+				.select({ wordId: lessonItems.wordId })
+				.from(lessonItems)
+				.where(
+					inArray(
+						lessonItems.lessonId,
+						previousLessonRows.map(r => r.id)
+					)
+				)
+		: []
+	const previouslyTaughtWordIds = new Set(
+		previousItems.map(i => i.wordId).filter((x): x is number => !!x)
+	)
+	const currentWordIds = new Set(
+		items.map(i => i.wordId).filter((x): x is number => !!x)
+	)
+	const newWordIds = new Set(
+		[...currentWordIds].filter(id => !previouslyTaughtWordIds.has(id))
+	)
+	const reviewItemWordIds = new Set(
+		[...currentWordIds].filter(id => !newWordIds.has(id))
+	)
+
 	const exercises: Exercise[] = []
 	const matchWords: {
 		wordId: number
@@ -198,7 +228,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				break
 			}
 			case 'match_pairs': {
-				if (!w) break
+				if (!w || !newWordIds.has(w.id)) break
 				matchWords.push({
 					wordId: w.id,
 					ar: w.ar,
@@ -223,7 +253,9 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	// Ставим их ПЕРЕД новыми упражнениями; просроченные идут первыми (как в Anki).
 	// Чередуем типы, чтобы не заучивать ответ по форме упражнения.
 	if (deviceId) {
-		const dueWords = await getDueWords(deviceId, lesson.orderNum, 6)
+		const dueWords = (await getDueWords(deviceId, lesson.orderNum, 2)).filter(
+			w => !newWordIds.has(w.id) && !reviewItemWordIds.has(w.id)
+		)
 		const reviewExercises: Exercise[] = dueWords.map((w, i) =>
 			i % 2 === 0
 				? {
@@ -262,7 +294,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		{ wordId: number; ar: string; arPlain: string; ru: string; tr?: string }
 	>()
 	for (const item of items) {
-		if (!item.wordId) continue
+		if (!item.wordId || !newWordIds.has(item.wordId)) continue
 		const w = wordById.get(item.wordId)
 		if (w && !cardMap.has(w.id)) {
 			cardMap.set(w.id, {

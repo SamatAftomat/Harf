@@ -1,0 +1,42 @@
+{
+  "topic": "numbers",
+  "title": "Числа",
+  "words": [
+    { "ar": "صِفْرٌ", "ru": "ноль", "transcription": "сыфр", "pos": "numeral", "lesson": 1 },
+    { "ar": "وَاحِدٌ", "ru": "один", "transcription": "вахид", "pos": "numeral", "lesson": 1 },
+    { "ar": "اثْنَانِ", "ru": "два", "transcription": "иснан", "pos": "numeral", "lesson": 1 },
+    { "ar": "ثَلَاثَةٌ", "ru": "три", "transcription": "саляса", "pos": "numeral", "lesson": 1 },
+    { "ar": "أَرْبَعَةٌ", "ru": "четыре", "transcription": "арбаа", "pos": "numeral", "lesson": 1 },
+    { "ar": "خَمْسَةٌ", "ru": "пять", "transcription": "хамса", "pos": "numeral", "lesson": 1 },
+    { "ar": "سِتَّةٌ", "ru": "шесть", "transcription": "ситта", "pos": "numeral", "lesson": 1 },
+    { "ar": "سَبْعَةٌ", "ru": "семь", "transcription": "сабъа", "pos": "numeral", "lesson": 1 },
+
+    { "ar": "ثَمَانِيَةٌ", "ru": "восемь", "transcription": "самания", "pos": "numeral", "lesson": 2 },
+    { "ar": "تِسْعَةٌ", "ru": "девять", "transcription": "тисъа", "pos": "numeral", "lesson": 2 },
+    { "ar": "عَشَرَةٌ", "ru": "десять", "transcription": "ашара", "pos": "numeral", "lesson": 2 },
+    { "ar": "أَحَدَ عَشَرَ", "ru": "одиннадцать", "transcription": "ахада ашар", "pos": "numeral", "lesson": 2 },
+    { "ar": "اثْنَا عَشَرَ", "ru": "двенадцать", "transcription": "исна ашар", "pos": "numeral", "lesson": 2 },
+    { "ar": "ثَلَاثَةَ عَشَرَ", "ru": "тринадцать", "transcription": "салясата ашар", "pos": "numeral", "lesson": 2 },
+    { "ar": "أَرْبَعَةَ عَشَرَ", "ru": "четырнадцать", "transcription": "арбаата ашар", "pos": "numeral", "lesson": 2 },
+    { "ar": "خَمْسَةَ عَشَرَ", "ru": "пятнадцать", "transcription": "хамсата ашар", "pos": "numeral", "lesson": 2 },
+
+    { "ar": "سِتَّةَ عَشَرَ", "ru": "шестнадцать", "transcription": "ситтата ашар", "pos": "numeral", "lesson": 3 },
+    { "ar": "سَبْعَةَ عَشَرَ", "ru": "семнадцать", "transcription": "сабъата ашар", "pos": "numeral", "lesson": 3 },
+    { "ar": "ثَمَانِيَةَ عَشَرَ", "ru": "восемнадцать", "transcription": "саманията ашар", "pos": "numeral", "lesson": 3 },
+    { "ar": "تِسْعَةَ عَشَرَ", "ru": "девятнадцать", "transcription": "тисъата ашар", "pos": "numeral", "lesson": 3 },
+    { "ar": "عِشْرُونَ", "ru": "двадцать", "transcription": "ишрун", "pos": "numeral", "lesson": 3 },
+    { "ar": "ثَلَاثُونَ", "ru": "тридцать", "transcription": "салясун", "pos": "numeral", "lesson": 3 },
+    { "ar": "أَرْبَعُونَ", "ru": "сорок", "transcription": "арбаун", "pos": "numeral", "lesson": 3 },
+    { "ar": "خَمْسُونَ", "ru": "пятьдесят", "transcription": "хамсун", "pos": "numeral", "lesson": 3 },
+
+    { "ar": "سِتُّونَ", "ru": "шестьдесят", "transcription": "ситтун", "pos": "numeral", "lesson": 4 },
+    { "ar": "سَبْعُونَ", "ru": "семьдесят", "transcription": "сабъун", "pos": "numeral", "lesson": 4 },
+    { "ar": "ثَمَانُونَ", "ru": "восемьдесят", "transcription": "саманун", "pos": "numeral", "lesson": 4 },
+    { "ar": "تِسْعُونَ", "ru": "девяносто", "transcription": "тисъун", "pos": "numeral", "lesson": 4 },
+    { "ar": "مِئَةٌ", "ru": "сто", "transcription": "миа", "pos": "numeral", "lesson": 4 },
+    { "ar": "مِئَتَانِ", "ru": "двести", "transcription": "миатан", "pos": "numeral", "lesson": 4 },
+    { "ar": "ثَلَاثُمِائَةٍ", "ru": "триста", "transcription": "салясу миа", "pos": "numeral", "lesson": 4 },
+    { "ar": "أَلْفٌ", "ru": "тысяча", "transcription": "альф", "pos": "numeral", "lesson": 4 }
+  ],
+  "sentences": []
+}

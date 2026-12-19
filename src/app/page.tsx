@@ -125,7 +125,7 @@ export default function Onboarding() {
               onClick={startTest}
               className="w-full rounded-2xl bg-emerald-deep px-6 py-4 text-lg font-semibold text-white shadow-md active:scale-[0.98] transition"
             >
-              Начать
+              Начать тест
             </button>
             <button
               onClick={() => router.push("/learn")}

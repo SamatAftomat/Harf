@@ -168,9 +168,8 @@ export default function LessonPage() {
 			correctCount,
 			total: exercises.length
 		})
-		setResult(res)
-		setFinished(true)
-		// Определяем следующий урок для кнопки «Следующий урок»
+		// Определяем следующий урок до показа экрана, чтобы кнопка не появилась с задержкой
+		let nextId: number | null = null
 		try {
 			const s = await apiPost<{
 				lessons: { id: number }[]
@@ -178,10 +177,13 @@ export default function LessonPage() {
 			}>('/api/session/start', { deviceId: getDeviceId() })
 			const done = s.stats.completedLessons
 			const next = s.lessons.find(l => !done.includes(l.id))
-			setNextLessonId(next ? next.id : null)
+			nextId = next ? next.id : null
 		} catch {
-			setNextLessonId(null)
+			nextId = null
 		}
+		setNextLessonId(nextId)
+		setResult(res)
+		setFinished(true)
 	}
 
 	async function onPairsComplete(result: {

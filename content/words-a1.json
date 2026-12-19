@@ -7,27 +7,19 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "وَعَلَيْكُمُ السَّلَامُ",
     "ar_plain": "وعليكم السلام",
     "ru": "и вам мир (ответ)",
-    "transcription": "ва алейкум ассалам",
+    "transcription": "ва алейкуму ас-салям",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
-  },
-  {
-    "ar": "سَلَامٌ",
-    "ar_plain": "سلام",
-    "ru": "мир",
-    "transcription": "салям",
-    "level": "A1",
-    "topic": "greetings",
-    "pos": "interjection",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "صَبَاحُ الْخَيْرِ",
@@ -37,17 +29,19 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "صَبَاحُ النُّورِ",
     "ar_plain": "صباح النور",
-    "ru": "утро света (ответ на утро)",
+    "ru": "доброе утро (ответ)",
     "transcription": "сабах ан-нур",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "مَسَاءُ الْخَيْرِ",
@@ -57,17 +51,19 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "مَسَاءُ النُّورِ",
     "ar_plain": "مساء النور",
-    "ru": "вечер света (ответ на вечер)",
+    "ru": "добрый вечер (ответ)",
     "transcription": "маса ан-нур",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "كَيْفَ حَالُكَ؟",
@@ -77,37 +73,41 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "كَيْفَ حَالُكِ؟",
-    "ar_plain": "كيف حالكِ؟",
+    "ar_plain": "كيف حالك؟",
     "ru": "как дела? (ж.)",
     "transcription": "кайфа халюки?",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "الْحَمْدُ لِلَّهِ",
     "ar_plain": "الحمد لله",
-    "ru": "хвала Аллаху (у меня всё хорошо)",
+    "ru": "хвала Аллаху; всё хорошо",
     "transcription": "аль-хамду ли-Ллях",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
-    "ar": "بِخَيْرٍ، شُكْرًا",
-    "ar_plain": "بخير، شكرا",
-    "ru": "хорошо, спасибо",
-    "transcription": "би-хайр, шукран",
+    "ar": "أَنَا بِخَيْرٍ",
+    "ar_plain": "أنا بخير",
+    "ru": "у меня всё хорошо",
+    "transcription": "ана би-хайр",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "وَأَنْتَ؟",
@@ -117,17 +117,19 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "وَأَنْتِ؟",
-    "ar_plain": "وأنتِ؟",
+    "ar_plain": "وأنت؟",
     "ru": "а ты? (ж.)",
     "transcription": "ва анти?",
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "مَا اسْمُكَ؟",
@@ -137,7 +139,19 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "مَا اسْمُكِ؟",
+    "ar_plain": "ما اسمك؟",
+    "ru": "как тебя зовут? (ж.)",
+    "transcription": "ма исмуки?",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "اسْمِي",
@@ -147,7 +161,8 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "تَشَرَّفْنَا",
@@ -157,7 +172,30 @@
     "level": "A1",
     "topic": "greetings",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "أَهْلًا وَسَهْلًا",
+    "ar_plain": "أهلا وسهلا",
+    "ru": "добро пожаловать",
+    "transcription": "ахлян ва сахлян",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "مَرْحَبًا",
+    "ar_plain": "مرحبا",
+    "ru": "привет",
+    "transcription": "мархабан",
+    "level": "A1",
+    "topic": "greetings",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "شُكْرًا",
@@ -166,8 +204,9 @@
     "transcription": "шукран",
     "level": "A1",
     "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "شُكْرًا جَزِيلًا",
@@ -177,27 +216,52 @@
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
-    "ar": "الْعَفْوُ",
-    "ar_plain": "العفو",
-    "ru": "пожалуйста (это не что)",
-    "transcription": "аль-афв",
+    "ar": "جَزَاكَ اللَّهُ خَيْرًا",
+    "ar_plain": "جزاك الله خيرا",
+    "ru": "да воздаст тебе Аллах благом (м.)",
+    "transcription": "джазака Аллаху хайран",
     "level": "A1",
     "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 1
   },
   {
-    "ar": "عَفْوًا",
-    "ar_plain": "عفوًا",
-    "ru": "извините",
-    "transcription": "афван",
+    "ar": "جَزَاكِ اللَّهُ خَيْرًا",
+    "ar_plain": "جزاك الله خيرا",
+    "ru": "да воздаст тебе Аллах благом (ж.)",
+    "transcription": "джазаки Аллаху хайран",
     "level": "A1",
     "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 1
+  },
+  {
+    "ar": "وَإِيَّاكَ",
+    "ar_plain": "وإياك",
+    "ru": "и тебя (ответ на пожелание)",
+    "transcription": "ва ийяка",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 1
+  },
+  {
+    "ar": "بَارَكَ اللَّهُ فِيكَ",
+    "ar_plain": "بارك الله فيك",
+    "ru": "да благословит тебя Аллах",
+    "transcription": "барака Аллаху фик",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "مِنْ فَضْلِكَ",
@@ -207,87 +271,96 @@
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "مِنْ فَضْلِكِ",
-    "ar_plain": "من فضلكِ",
+    "ar_plain": "من فضلك",
     "ru": "пожалуйста (ж.)",
-    "transcription": "мин фадликИ",
+    "transcription": "мин фадлики",
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
-    "ar": "لَوْ سَمَحْت",
+    "ar": "لَوْ سَمَحْتَ",
     "ar_plain": "لو سمحت",
-    "ru": "извините (обращение)",
-    "transcription": "лав самаХт",
+    "ru": "будьте добры; извините (м.)",
+    "transcription": "лау самахт",
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "لَوْ سَمَحْتِ",
+    "ar_plain": "لو سمحت",
+    "ru": "будьте добры; извините (ж.)",
+    "transcription": "лау самахти",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "تَفَضَّلْ",
     "ar_plain": "تفضل",
-    "ru": "пожалуйста (прошу)",
+    "ru": "пожалуйста, проходи (м.)",
     "transcription": "тафаддаль",
     "level": "A1",
     "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 2
   },
   {
-    "ar": "نَعَمْ",
-    "ar_plain": "نعم",
-    "ru": "да",
-    "transcription": "аам",
+    "ar": "تَفَضَّلِي",
+    "ar_plain": "تفضلي",
+    "ru": "пожалуйста, проходи (ж.)",
+    "transcription": "тафаддали",
     "level": "A1",
     "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
-  },
-  {
-    "ar": "لَا",
-    "ar_plain": "لا",
-    "ru": "нет",
-    "transcription": "ля",
-    "level": "A1",
-    "topic": "polite",
-    "pos": "interjection",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "آسِفٌ",
     "ar_plain": "آسف",
-    "ru": "мне жаль (м.)",
+    "ru": "извините; мне жаль (м.)",
     "transcription": "асиф",
     "level": "A1",
     "topic": "polite",
-    "pos": "adjective",
-    "source": "generated"
+    "pos": "adj",
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "آسِفَةٌ",
     "ar_plain": "آسفة",
-    "ru": "мне жаль (ж.)",
+    "ru": "извините; мне жаль (ж.)",
     "transcription": "асифа",
     "level": "A1",
     "topic": "polite",
-    "pos": "adjective",
-    "source": "generated"
+    "pos": "adj",
+    "source": "manual",
+    "lesson": 3
   },
   {
-    "ar": "لَا بَأْسَ",
-    "ar_plain": "لا بأس",
-    "ru": "ничего (не беспокойся)",
-    "transcription": "ля баъс",
+    "ar": "عَفْوًا",
+    "ar_plain": "عفوا",
+    "ru": "извините; простите",
+    "transcription": "афван",
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "أَعْتَذِرُ",
@@ -297,47 +370,107 @@
     "level": "A1",
     "topic": "polite",
     "pos": "verb",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
-    "ar": "مُؤَسَّفٌ",
-    "ar_plain": "مؤسف",
-    "ru": "сожалею",
-    "transcription": "му'ассиф",
+    "ar": "مَعْذِرَةً",
+    "ar_plain": "معذرة",
+    "ru": "прошу прощения",
+    "transcription": "маазира",
     "level": "A1",
     "topic": "polite",
-    "pos": "adjective",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 3
   },
   {
-    "ar": "مُمْتَنٌّ",
-    "ar_plain": "ممتن",
-    "ru": "благодарен",
-    "transcription": "мумтанн",
+    "ar": "لَمْ أَقْصِدْ",
+    "ar_plain": "لم أقصد",
+    "ru": "я не хотел (м.)",
+    "transcription": "лям аксид",
     "level": "A1",
     "topic": "polite",
-    "pos": "adjective",
-    "source": "generated"
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 3
   },
   {
-    "ar": "بِلَا سَبَب",
+    "ar": "لَا بَأْسَ",
+    "ar_plain": "لا بأس",
+    "ru": "ничего страшного",
+    "transcription": "ля баас",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 4
+  },
+  {
+    "ar": "الْعَفْوُ",
+    "ar_plain": "العفو",
+    "ru": "не за что; пожалуйста",
+    "transcription": "аль-афв",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 4
+  },
+  {
+    "ar": "بِلَا سَبَبٍ",
     "ar_plain": "بلا سبب",
-    "ru": "не за что",
+    "ru": "не за что (букв. без причины)",
     "transcription": "биля сабаб",
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
-    "ar": "شُكْرًا لَكَ",
-    "ar_plain": "شكرا لك",
-    "ru": "спасибо тебе (м.)",
-    "transcription": "шукран ляк",
+    "ar": "طَبْعًا",
+    "ar_plain": "طبعا",
+    "ru": "конечно",
+    "transcription": "табъан",
     "level": "A1",
     "topic": "polite",
     "pos": "phrase",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
+  },
+  {
+    "ar": "بِالتَّوْفِيقِ",
+    "ar_plain": "بالتوفيق",
+    "ru": "удачи; с Богом",
+    "transcription": "бит-тауфик",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 4
+  },
+  {
+    "ar": "لَا شُكْرَ عَلَى وَاجِبٍ",
+    "ar_plain": "لا شكر على واجب",
+    "ru": "не за что (букв. не благодарят за обязанность)",
+    "transcription": "ля шукр аля ваджиб",
+    "level": "A1",
+    "topic": "polite",
+    "pos": "phrase",
+    "source": "manual",
+    "lesson": 4
+  },
+  {
+    "ar": "صِفْرٌ",
+    "ar_plain": "صفر",
+    "ru": "ноль",
+    "transcription": "сыфр",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "وَاحِدٌ",
@@ -347,7 +480,8 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "اثْنَانِ",
@@ -357,27 +491,30 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "ثَلَاثَةٌ",
     "ar_plain": "ثلاثة",
     "ru": "три",
-    "transcription": "тáлата",
+    "transcription": "саляса",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "أَرْبَعَةٌ",
     "ar_plain": "أربعة",
     "ru": "четыре",
-    "transcription": "арба'а",
+    "transcription": "арбаа",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "خَمْسَةٌ",
@@ -387,7 +524,8 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "سِتَّةٌ",
@@ -397,17 +535,19 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "سَبْعَةٌ",
     "ar_plain": "سبعة",
     "ru": "семь",
-    "transcription": "са'а",
+    "transcription": "сабъа",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 1
   },
   {
     "ar": "ثَمَانِيَةٌ",
@@ -417,17 +557,19 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "تِسْعَةٌ",
     "ar_plain": "تسعة",
     "ru": "девять",
-    "transcription": "ти'а",
+    "transcription": "тисъа",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
   },
   {
     "ar": "عَشَرَةٌ",
@@ -437,27 +579,140 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "أَحَدَ عَشَرَ",
+    "ar_plain": "أحد عشر",
+    "ru": "одиннадцать",
+    "transcription": "ахада ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "اثْنَا عَشَرَ",
+    "ar_plain": "اثنا عشر",
+    "ru": "двенадцать",
+    "transcription": "исна ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "ثَلَاثَةَ عَشَرَ",
+    "ar_plain": "ثلاثة عشر",
+    "ru": "тринадцать",
+    "transcription": "салясата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "أَرْبَعَةَ عَشَرَ",
+    "ar_plain": "أربعة عشر",
+    "ru": "четырнадцать",
+    "transcription": "арбаата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "خَمْسَةَ عَشَرَ",
+    "ar_plain": "خمسة عشر",
+    "ru": "пятнадцать",
+    "transcription": "хамсата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 2
+  },
+  {
+    "ar": "سِتَّةَ عَشَرَ",
+    "ar_plain": "ستة عشر",
+    "ru": "шестнадцать",
+    "transcription": "ситтата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "سَبْعَةَ عَشَرَ",
+    "ar_plain": "سبعة عشر",
+    "ru": "семнадцать",
+    "transcription": "сабъата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "ثَمَانِيَةَ عَشَرَ",
+    "ar_plain": "ثمانية عشر",
+    "ru": "восемнадцать",
+    "transcription": "саманията ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "تِسْعَةَ عَشَرَ",
+    "ar_plain": "تسعة عشر",
+    "ru": "девятнадцать",
+    "transcription": "тисъата ашар",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 3
+  },
+  {
+    "ar": "عِشْرُونَ",
+    "ar_plain": "عشرون",
+    "ru": "двадцать",
+    "transcription": "ишрун",
+    "level": "A1",
+    "topic": "numbers",
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "ثَلَاثُونَ",
     "ar_plain": "ثلاثون",
     "ru": "тридцать",
-    "transcription": "тáлуна",
+    "transcription": "салясун",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "أَرْبَعُونَ",
     "ar_plain": "أربعون",
     "ru": "сорок",
-    "transcription": "арба'ун",
+    "transcription": "арбаун",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "خَمْسُونَ",
@@ -467,7 +722,8 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 3
   },
   {
     "ar": "سِتُّونَ",
@@ -477,17 +733,19 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
     "ar": "سَبْعُونَ",
     "ar_plain": "سبعون",
     "ru": "семьдесят",
-    "transcription": "са'ун",
+    "transcription": "сабъун",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
     "ar": "ثَمَانُونَ",
@@ -497,57 +755,63 @@
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
     "ar": "تِسْعُونَ",
     "ar_plain": "تسعون",
     "ru": "девяносто",
-    "transcription": "ти'ун",
+    "transcription": "тисъун",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
-    "ar": "مِائَةٌ",
-    "ar_plain": "مائة",
+    "ar": "مِئَةٌ",
+    "ar_plain": "مئة",
     "ru": "сто",
-    "transcription": "ми'а",
+    "transcription": "миа",
     "level": "A1",
     "topic": "numbers",
     "pos": "numeral",
-    "source": "generated"
+    "source": "manual",
+    "lesson": 4
   },
   {
-    "ar": "كَمْ",
-    "ar_plain": "كم",
-    "ru": "сколько",
-    "transcription": "кам",
+    "ar": "مِئَتَانِ",
+    "ar_plain": "مئتان",
+    "ru": "двести",
+    "transcription": "миатан",
     "level": "A1",
     "topic": "numbers",
-    "pos": "interrogative",
-    "source": "generated"
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 4
   },
   {
-    "ar": "عِنْدِي",
-    "ar_plain": "عندي",
-    "ru": "у меня есть",
-    "transcription": "инди",
+    "ar": "ثَلَاثُمِائَةٍ",
+    "ar_plain": "ثلاثمائة",
+    "ru": "триста",
+    "transcription": "салясу миа",
     "level": "A1",
     "topic": "numbers",
-    "pos": "phrase",
-    "source": "generated"
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 4
   },
   {
-    "ar": "عُمْرُكَ",
-    "ar_plain": "عمرك",
-    "ru": "твой возраст (м.)",
-    "transcription": "умрук",
+    "ar": "أَلْفٌ",
+    "ar_plain": "ألف",
+    "ru": "тысяча",
+    "transcription": "альф",
     "level": "A1",
     "topic": "numbers",
-    "pos": "noun",
-    "source": "generated"
+    "pos": "numeral",
+    "source": "manual",
+    "lesson": 4
   },
   {
     "ar": "أَبٌ",

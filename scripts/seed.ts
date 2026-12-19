@@ -11,34 +11,40 @@ import { eq } from 'drizzle-orm'
 import wordsData from '../content/words-a1.json'
 import sentencesData from '../content/sentences-a1.json'
 import helpersData from '../content/helpers-a1.json'
+import namesData from '../content/names.json'
 
 // Наполнение уроков из JSON-контента.
-// 5 тем (приветствие, вежливость, числа, семья, дом) → короткие уроки,
+// 5 тем (знакомство, вежливость, числа, семья, дом) → короткие уроки,
 // остальные уроки до 80 — заглушки «Скоро» (без упражнений).
-// Спираль: каждый урок также повторяет до 3 слов предыдущего урока темы.
+// Повторение идёт по расписанию с растущими интервалами уроков.
 
 const TOPICS: { slug: string; titles: string[] }[] = [
 	{
 		slug: 'greetings',
-		titles: ['Приветствие · 1', 'Приветствие · 2', 'Знакомство']
+		titles: ['Знакомство · 1', 'Знакомство · 2', 'Знакомство · 3']
 	},
 	{
 		slug: 'polite',
-		titles: ['Вежливость · 1', 'Вежливость · 2', 'Вежливость · 3']
+		titles: ['Вежливость · 1', 'Вежливость · 2', 'Вежливость · 3', 'Вежливость · 4']
 	},
 	{
 		slug: 'numbers',
-		titles: ['Числа · 1', 'Числа · 2', 'Числа · 3']
+		titles: ['Числа · 1', 'Числа · 2', 'Числа · 3', 'Числа · 4']
 	},
 	{
 		slug: 'family',
-		titles: ['Семья · 1', 'Семья · 2', 'Семья · 3']
+		titles: ['Семья · 1', 'Семья · 2', 'Семья · 3', 'Семья · 4']
 	},
-	{ slug: 'home', titles: ['Дом · 1', 'Дом · 2', 'Дом · 3'] }
+	{
+		slug: 'home',
+		titles: ['Дом · 1', 'Дом · 2', 'Дом · 3', 'Дом · 4']
+	}
 ]
 
 const TOTAL_LESSONS = 80
 const TOPIC_ORDER = new Map(TOPICS.map((topic, index) => [topic.slug, index]))
+const REVIEW_OFFSETS = [1, 3, 6, 10, 15]
+const MAX_SCHEDULED_REVIEWS = 2
 
 // Делим массив на k частей (первые части чуть крупнее не нужны —
 // делим равномерно, остаток в последние части).
@@ -94,7 +100,7 @@ async function main() {
 				source: w.source
 			})
 			.returning()
-		insertedWords.push(rows[0])
+		insertedWords.push({ ...rows[0], lesson: (w as any).lesson })
 	}
 
 	console.log('Вставляю предложения...')
@@ -112,14 +118,18 @@ async function main() {
 				blocks: JSON.stringify(s.blocks)
 			})
 			.returning()
-		insertedSentences.push(rows[0])
+		insertedSentences.push({ ...rows[0], lesson: (s as any).lesson, exercise: (s as any).exercise })
 	}
 
 	console.log('Собираю уроки...')
 	let orderNum = 1
 	let contentLessons = 0
 	const taughtTokens = new Set<string>()
+	for (const name of [...namesData.male, ...namesData.female]) {
+		for (const token of name.plain.split(/\s+/)) taughtTokens.add(normalizeToken(token))
+	}
 	const helperTokensByFirstTopic = new Map<number, string[]>()
+	const scheduledReviews = new Map<number, { id: number; dueOrder: number }[]>()
 	for (const helper of helpersData as any[]) {
 		for (const token of helper.ar_plain.split(/\s+/).map(normalizeToken)) {
 			const firstTopic = Math.min(
@@ -142,7 +152,13 @@ async function main() {
 	for (const topic of TOPICS) {
 		const topicWords = insertedWords.filter(w => w.topic === topic.slug)
 		const topicSentences = insertedSentences.filter(s => s.topic === topic.slug)
-		const wordChunks = chunk(topicWords, 3)
+		const hasPinnedSentences = topicSentences.some(s => s.lesson !== undefined)
+		const lessonNumbers = [...new Set(topicWords.map(w => w.lesson).filter((n): n is number => typeof n === 'number'))].sort(
+			(a, b) => a - b
+		)
+		const wordChunks = lessonNumbers.length > 0
+			? lessonNumbers.map(n => topicWords.filter(w => w.lesson === n))
+			: chunk(topicWords, 6)
 		const lessonCount = wordChunks.length
 		const topicIndex = TOPIC_ORDER.get(topic.slug) ?? 0
 		for (const [firstTopic, tokens] of helperTokensByFirstTopic) {
@@ -160,8 +176,13 @@ async function main() {
 				}
 			}
 			const availableSentences = topicSentences.filter(s => sentenceUsesKnownTokens(s, availableTokens))
-			const fillSentence = availableSentences[li * 2]
-			const buildSentence = availableSentences[li * 2 + 1]
+			const pinnedSentences = topicSentences.filter(s => s.lesson === li + 1)
+			const fillSentence =
+				pinnedSentences.find(s => s.exercise === 'fill_gap') ??
+				(!hasPinnedSentences ? availableSentences[li * 2] : undefined)
+			const buildSentence =
+				pinnedSentences.find(s => s.exercise === 'build_sentence') ??
+				(!hasPinnedSentences ? availableSentences[li * 2 + 1] : undefined)
 
 			const lessonRows = await db
 				.insert(lessons)
@@ -174,10 +195,10 @@ async function main() {
 				})
 				.returning()
 			const lesson = lessonRows[0]
+			const currentLessonOrder = lesson.orderNum
 			orderNum++
 			contentLessons++
 
-			const prevWords = li > 0 ? (wordChunks[li - 1] ?? []) : []
 			const items: (typeof lessonItems.$inferInsert)[] = []
 			const addWord = (wordId: number, type: string) =>
 				items.push({
@@ -192,10 +213,26 @@ async function main() {
 			if (newWords[0]) addWord(newWords[0].id, 'translate')
 			if (newWords[1]) addWord(newWords[1].id, 'choose_spelling')
 
-			// Спираль: 2–3 слова предыдущего урока, чередуем типы
-			prevWords.slice(0, 3).forEach((w, i) => {
-				addWord(w.id, i % 2 === 0 ? 'translate' : 'choose_spelling')
-			})
+
+			// Плановые повторы: следующий урок, затем через 2, 3, 4 и 5 уроков.
+			// Повтор не становится карточкой: buildLesson отличает его от новых слов.
+			const dueReviews = (scheduledReviews.get(currentLessonOrder) ?? [])
+				.sort((a, b) => a.dueOrder - b.dueOrder)
+				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
+				.slice(0, MAX_SCHEDULED_REVIEWS)
+			for (const [index, review] of dueReviews.entries()) {
+				addWord(review.id, index % 2 === 0 ? 'translate' : 'choose_spelling')
+			}
+
+			// Регистрируем следующие интервалы для новых слов текущего урока.
+			for (const w of newWords) {
+				for (const offset of REVIEW_OFFSETS) {
+					const targetOrder = currentLessonOrder + offset
+					const entries = scheduledReviews.get(targetOrder) ?? []
+					entries.push({ id: w.id, dueOrder: targetOrder })
+					scheduledReviews.set(targetOrder, entries)
+				}
+			}
 
 			// Два предложения на урок: пропуск + сборка фразы
 			if (fillSentence) {
