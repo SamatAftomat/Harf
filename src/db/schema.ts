@@ -42,8 +42,7 @@ export const lessonItems = sqliteTable('lesson_items', {
 	lessonId: integer('lesson_id').notNull(),
 	wordId: integer('word_id'),
 	sentenceId: integer('sentence_id'),
-	exerciseType: text('exercise_type').notNull(),
-	orderInLesson: integer('order_in_lesson').notNull().default(0)
+	exerciseType: text('exercise_type').notNull()
 })
 
 export const userProgress = sqliteTable('user_progress', {

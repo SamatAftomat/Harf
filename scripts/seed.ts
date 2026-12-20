@@ -7,12 +7,11 @@ import {
 	userProgress,
 	userStats
 } from '../src/db/schema'
-import { eq, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import wordsData from '../content/words-a1.json'
 import sentencesData from '../content/sentences-a1.json'
 import helpersData from '../content/helpers-a1.json'
 import namesData from '../content/names.json'
-import { buildLessonPlan } from './build-lesson-items'
 
 // Наполнение уроков из JSON-контента.
 // 5 тем (знакомство, вежливость, числа, семья, дом) → короткие уроки,
@@ -44,6 +43,8 @@ const TOPICS: { slug: string; titles: string[] }[] = [
 
 const TOTAL_LESSONS = 80
 const TOPIC_ORDER = new Map(TOPICS.map((topic, index) => [topic.slug, index]))
+const REVIEW_OFFSETS = [1, 3, 6, 10, 15]
+const MAX_SCHEDULED_REVIEWS = 2
 
 // Делим массив на k частей (первые части чуть крупнее не нужны —
 // делим равномерно, остаток в последние части).
@@ -61,6 +62,13 @@ function normalizeToken(value: string) {
 		.trim()
 }
 
+function sentenceUsesKnownTokens(sentence: { blocks: string | string[] }, knownTokens: Set<string>) {
+	const blocks = typeof sentence.blocks === 'string' ? (JSON.parse(sentence.blocks) as string[]) : sentence.blocks
+	return blocks.every(block =>
+		block.split(/\s+/).every(token => knownTokens.has(normalizeToken(token)))
+	)
+}
+
 async function main() {
 	console.log('Снапшот старого прогресса...')
 	const oldStats = await db.select().from(userStats)
@@ -71,7 +79,6 @@ async function main() {
 	const oldIdToAr = new Map(oldWords.map(w => [w.id, w.ar]))
 
 	console.log('Чищу таблицы контента...')
-	await db.run(sql`ALTER TABLE lesson_items ADD COLUMN order_in_lesson INTEGER NOT NULL DEFAULT 0`).catch(() => {})
 	await db.delete(lessonItems)
 	await db.delete(lessons)
 	await db.delete(sentences)
@@ -122,7 +129,7 @@ async function main() {
 		for (const token of name.plain.split(/\s+/)) taughtTokens.add(normalizeToken(token))
 	}
 	const helperTokensByFirstTopic = new Map<number, string[]>()
-	const introducedWordIds = new Set<number>()
+	const scheduledReviews = new Map<number, { id: number; dueOrder: number }[]>()
 	for (const helper of helpersData as any[]) {
 		for (const token of helper.ar_plain.split(/\s+/).map(normalizeToken)) {
 			const firstTopic = Math.min(
@@ -145,6 +152,7 @@ async function main() {
 	for (const topic of TOPICS) {
 		const topicWords = insertedWords.filter(w => w.topic === topic.slug)
 		const topicSentences = insertedSentences.filter(s => s.topic === topic.slug)
+		const hasPinnedSentences = topicSentences.some(s => s.lesson !== undefined)
 		const lessonNumbers = [...new Set(topicWords.map(w => w.lesson).filter((n): n is number => typeof n === 'number'))].sort(
 			(a, b) => a - b
 		)
@@ -159,13 +167,22 @@ async function main() {
 
 		for (let li = 0; li < lessonCount; li++) {
 			const newWords = wordChunks[li] ?? []
-			const oldWords = insertedWords.filter(word => introducedWordIds.has(word.id))
+			const availableTokens = new Set(taughtTokens)
 			for (const w of newWords) {
 				for (const token of w.arPlain.split(/\s+/)) {
 					const normalized = normalizeToken(token)
+					availableTokens.add(normalized)
 					taughtTokens.add(normalized)
 				}
 			}
+			const availableSentences = topicSentences.filter(s => sentenceUsesKnownTokens(s, availableTokens))
+			const pinnedSentences = topicSentences.filter(s => s.lesson === li + 1)
+			const fillSentence =
+				pinnedSentences.find(s => s.exercise === 'fill_gap') ??
+				(!hasPinnedSentences ? availableSentences[li * 2] : undefined)
+			const buildSentence =
+				pinnedSentences.find(s => s.exercise === 'build_sentence') ??
+				(!hasPinnedSentences ? availableSentences[li * 2 + 1] : undefined)
 
 			const lessonRows = await db
 				.insert(lessons)
@@ -178,19 +195,62 @@ async function main() {
 				})
 				.returning()
 			const lesson = lessonRows[0]
+			const currentLessonOrder = lesson.orderNum
 			orderNum++
 			contentLessons++
 
-			const previousLessonWordIds = new Set((wordChunks[li - 1] ?? []).map(word => word.id))
-			const plan = buildLessonPlan(newWords, oldWords, topic.slug, previousLessonWordIds, topicSentences)
-			const items: (typeof lessonItems.$inferInsert)[] = plan.items.map(item => ({
-				lessonId: lesson.id,
-				wordId: item.wordId,
-				sentenceId: item.sentenceId,
-				exerciseType: item.exerciseType,
-				orderInLesson: item.orderInLesson
-			}))
-			for (const word of newWords) introducedWordIds.add(word.id)
+			const items: (typeof lessonItems.$inferInsert)[] = []
+			const addWord = (wordId: number, type: string) =>
+				items.push({
+					lessonId: lesson.id,
+					wordId,
+					sentenceId: null,
+					exerciseType: type
+				})
+
+			// До трёх новых карточечных слов: пары и один закрепляющий тип.
+			for (const w of newWords) addWord(w.id, 'match_pairs')
+			if (newWords[0]) addWord(newWords[0].id, 'translate')
+			if (newWords[1]) addWord(newWords[1].id, 'choose_spelling')
+
+
+			// Плановые повторы: следующий урок, затем через 2, 3, 4 и 5 уроков.
+			// Повтор не становится карточкой: buildLesson отличает его от новых слов.
+			const dueReviews = (scheduledReviews.get(currentLessonOrder) ?? [])
+				.sort((a, b) => a.dueOrder - b.dueOrder)
+				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
+				.slice(0, MAX_SCHEDULED_REVIEWS)
+			for (const [index, review] of dueReviews.entries()) {
+				addWord(review.id, index % 2 === 0 ? 'translate' : 'choose_spelling')
+			}
+
+			// Регистрируем следующие интервалы для новых слов текущего урока.
+			for (const w of newWords) {
+				for (const offset of REVIEW_OFFSETS) {
+					const targetOrder = currentLessonOrder + offset
+					const entries = scheduledReviews.get(targetOrder) ?? []
+					entries.push({ id: w.id, dueOrder: targetOrder })
+					scheduledReviews.set(targetOrder, entries)
+				}
+			}
+
+			// Два предложения на урок: пропуск + сборка фразы
+			if (fillSentence) {
+				items.push({
+					lessonId: lesson.id,
+					wordId: null,
+					sentenceId: fillSentence.id,
+					exerciseType: 'fill_gap'
+				})
+			}
+			if (buildSentence) {
+				items.push({
+					lessonId: lesson.id,
+					wordId: null,
+					sentenceId: buildSentence.id,
+					exerciseType: 'build_sentence'
+				})
+			}
 
 			if (items.length > 0) {
 				await db.insert(lessonItems).values(items)
