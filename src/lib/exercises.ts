@@ -287,8 +287,8 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		exercises.unshift(...reviewExercises)
 	}
 
-	// Флешкарты: уникальные слова урока (знакомство перед упражнениями).
-	// Сначала простые короткие слова, фразы — позже.
+	// Флешкарты: уникальные новые слова урока. Порядок сохраняем таким,
+	// как он задан в контенте: для чисел 0, 1, 2 ... 10, 11, 12 ...
 	const cardMap = new Map<
 		number,
 		{ wordId: number; ar: string; arPlain: string; ru: string; tr?: string }
@@ -306,12 +306,6 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 			})
 		}
 	}
-	const cards = [...cardMap.values()].sort((a, b) => {
-		const aw = a.ru.trim().split(/\s+/).length
-		const bw = b.ru.trim().split(/\s+/).length
-		if (aw !== bw) return aw - bw // простые слова раньше фраз
-		return a.ru.length - b.ru.length
-	})
-
+	const cards = [...cardMap.values()]
 	return { lesson, exercises, cards }
 }
