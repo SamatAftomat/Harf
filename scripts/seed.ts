@@ -160,7 +160,7 @@ async function main() {
 		for (const token of name.plain.split(/\s+/)) taughtTokens.add(normalizeToken(token))
 	}
 	const helperTokensByFirstTopic = new Map<number, string[]>()
-	const scheduledReviews = new Map<number, { id: number; dueOrder: number }[]>()
+	const scheduledReviews = new Map<number, { id: number; dueOrder: number; topic: string }[]>()
 	for (const helper of helpersData as any[]) {
 		for (const token of helper.ar_plain.split(/\s+/).map(normalizeToken)) {
 			const firstTopic = Math.min(
@@ -235,6 +235,7 @@ async function main() {
 			// Плановые повторы: следующий урок, затем через 2, 3, 4 и 5 уроков.
 			// Повтор не становится карточкой: buildLesson отличает его от новых слов.
 			const dueReviews = (scheduledReviews.get(currentLessonOrder) ?? [])
+				.filter(entry => entry.topic === topic.slug)
 				.sort((a, b) => a.dueOrder - b.dueOrder)
 				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
 				.slice(0, MAX_SCHEDULED_REVIEWS)
@@ -254,7 +255,7 @@ async function main() {
 					return s.exercise === targetExercise &&
 						(targetExercise === 'build_sentence' || normalizeToken(s.answer).split(/\s+/).some(token => tokens.has(token)))
 				})
-				if ((w.pos === 'phrase' || w.pos === 'verb') && sentence) {
+				if ((w.pos === 'phrase' || w.pos === 'verb') && w.ar.split(/\s+/).length > 1 && sentence) {
 					usedSentences.add(sentence.id)
 					targetItems.push({ targetId: w.id, isReview: false, row: {
 						lessonId: lesson.id,
@@ -262,7 +263,7 @@ async function main() {
 						sentenceId: sentence.id,
 						exerciseType: sentence.exercise ?? (index % 2 === 0 ? 'build_sentence' : 'fill_gap')
 					} })
-				} else if (w.pos === 'phrase' || w.pos === 'verb') {
+				} else if ((w.pos === 'phrase' || w.pos === 'verb') && w.ar.split(/\s+/).length > 1) {
 					const phraseTokens = w.ar.split(/\s+/)
 					const gapToken = phraseTokens.at(-1)!
 					const gapAnswer = normalizeToken(gapToken)
@@ -306,7 +307,7 @@ async function main() {
 				for (const offset of REVIEW_OFFSETS) {
 					const targetOrder = currentLessonOrder + offset
 					const entries = scheduledReviews.get(targetOrder) ?? []
-					entries.push({ id: w.id, dueOrder: targetOrder })
+					entries.push({ id: w.id, dueOrder: targetOrder, topic: topic.slug })
 					scheduledReviews.set(targetOrder, entries)
 				}
 			}
