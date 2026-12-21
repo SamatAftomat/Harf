@@ -1,7 +1,6 @@
 import { db } from '@/db'
 import { words, sentences, lessonItems, lessons } from '@/db/schema'
 import { eq, lte, lt, inArray } from 'drizzle-orm'
-import { getDueWords } from '@/lib/session'
 
 // Транскрипция русскими буквами показывается только во флешкартах урока,
 // в самих упражнениях её нет.
@@ -20,6 +19,7 @@ export type Exercise =
 			id: string
 			type: 'fill_gap'
 			sentenceId: number
+			wordId: number
 			arWithGap: string
 			ru: string
 			options: string[]
@@ -47,6 +47,7 @@ export type Exercise =
 			id: string
 			type: 'build_sentence'
 			sentenceId: number
+			wordId: number
 			ru: string
 			blocks: string[]
 			answer: string
@@ -144,9 +145,6 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	const newWordIds = new Set(
 		[...currentWordIds].filter(id => !previouslyTaughtWordIds.has(id))
 	)
-	const reviewItemWordIds = new Set(
-		[...currentWordIds].filter(id => !newWordIds.has(id))
-	)
 
 	const exercises: Exercise[] = []
 	const matchWords: {
@@ -171,7 +169,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					promptArPlain: w.arPlain,
 					options: buildOptions(
 						w.ru,
-						taughtWords.map(x => x.ru),
+						taughtWords.filter(x => !newWordIds.has(x.id)).map(x => x.ru),
 						4
 					),
 					answer: w.ru
@@ -187,7 +185,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					promptRu: w.ru,
 					options: buildOptions(
 						w.ar,
-						taughtWords.map(x => x.ar),
+						taughtWords.filter(x => !newWordIds.has(x.id)).map(x => x.ar),
 						3
 					),
 					answer: w.ar
@@ -195,16 +193,17 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				break
 			}
 			case 'fill_gap': {
-				if (!s) break
+				if (!s || !item.wordId) break
 				exercises.push({
 					id: `g-${item.id}`,
 					type: 'fill_gap',
 					sentenceId: s.id,
+					wordId: item.wordId,
 					arWithGap: s.arWithGap,
 					ru: s.ru,
 					options: buildOptions(
 						s.answer,
-						[...knownTokens].filter(t => !s.arWithGap.includes(t)),
+						taughtWords.filter(w => !newWordIds.has(w.id)).flatMap(w => w.arPlain.split(/\s+/)),
 						4
 					),
 					answer: s.answer
@@ -212,7 +211,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				break
 			}
 			case 'build_sentence': {
-				if (!s) break
+				if (!s || !item.wordId) break
 				const blocks = JSON.parse(s.blocks) as string[]
 				// Правильный ответ — вся фраза из блоков в исходном порядке,
 				// а не s.answer (это одно слово для заполнения пропуска).
@@ -221,14 +220,15 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					id: `b-${item.id}`,
 					type: 'build_sentence',
 					sentenceId: s.id,
+					wordId: item.wordId,
 					ru: s.ru,
-					blocks: shuffle(blocks),
+					blocks,
 					answer
 				})
 				break
 			}
 			case 'match_pairs': {
-				if (!w || !newWordIds.has(w.id)) break
+				if (!w || matchWords.some(pair => pair.wordId === w.id)) break
 				matchWords.push({
 					wordId: w.id,
 					ar: w.ar,
@@ -240,51 +240,13 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		}
 	}
 
-	// Пары собираем одним упражнением (до 5 слов)
+	// Пары идут последними: три новых слова и до двух слов для повторения.
 	if (matchWords.length > 0) {
 		exercises.push({
 			id: 'm-pairs',
 			type: 'match_pairs',
 			pairs: matchWords.slice(0, 5)
 		})
-	}
-
-	// Повторение по кривой забывания: слова, которые пора вспомнить.
-	// Ставим их ПЕРЕД новыми упражнениями; просроченные идут первыми (как в Anki).
-	// Чередуем типы, чтобы не заучивать ответ по форме упражнения.
-	if (deviceId) {
-		const dueWords = (await getDueWords(deviceId, lesson.orderNum, 2)).filter(
-			w => !newWordIds.has(w.id) && !reviewItemWordIds.has(w.id)
-		)
-		const reviewExercises: Exercise[] = dueWords.map((w, i) =>
-			i % 2 === 0
-				? {
-						id: `r-t-${w.id}`,
-						type: 'translate' as const,
-						wordId: w.id,
-						promptAr: w.ar,
-						promptArPlain: w.arPlain,
-						options: buildOptions(
-							w.ru,
-							taughtWords.map(x => x.ru),
-							4
-						),
-						answer: w.ru
-					}
-				: {
-						id: `r-s-${w.id}`,
-						type: 'choose_spelling' as const,
-						wordId: w.id,
-						promptRu: w.ru,
-						options: buildOptions(
-							w.ar,
-							taughtWords.map(x => x.ar),
-							3
-						),
-						answer: w.ar
-					}
-		)
-		exercises.unshift(...reviewExercises)
 	}
 
 	// Флешкарты: уникальные новые слова урока. Порядок сохраняем таким,

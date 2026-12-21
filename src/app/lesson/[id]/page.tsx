@@ -22,9 +22,10 @@ type Exercise =
 			answer: string
 	  }
 	| {
-			id: string
-			type: 'fill_gap'
-			sentenceId: number
+		id: string
+		type: 'fill_gap'
+		sentenceId: number
+		wordId: number
 			arWithGap: string
 			ru: string
 			options: string[]
@@ -49,9 +50,10 @@ type Exercise =
 			answer: string
 	  }
 	| {
-			id: string
-			type: 'build_sentence'
-			sentenceId: number
+		id: string
+		type: 'build_sentence'
+		sentenceId: number
+		wordId: number
 			ru: string
 			blocks: string[]
 			answer: string
@@ -110,7 +112,12 @@ export default function LessonPage() {
 
 	const wordId = useMemo(() => {
 		if (!current) return undefined
-		if (current.type === 'translate' || current.type === 'choose_spelling')
+		if (
+			current.type === 'translate' ||
+			current.type === 'choose_spelling' ||
+			current.type === 'fill_gap' ||
+			current.type === 'build_sentence'
+		)
 			return current.wordId
 		return undefined
 	}, [current])

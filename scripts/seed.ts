@@ -44,7 +44,7 @@ const TOPICS: { slug: string; titles: string[] }[] = [
 const TOTAL_LESSONS = 80
 const TOPIC_ORDER = new Map(TOPICS.map((topic, index) => [topic.slug, index]))
 const REVIEW_OFFSETS = [1, 3, 6, 10, 15]
-const MAX_SCHEDULED_REVIEWS = 2
+const MAX_SCHEDULED_REVIEWS = 5
 
 // Делим массив на k частей (первые части чуть крупнее не нужны —
 // делим равномерно, остаток в последние части).
@@ -52,6 +52,37 @@ function chunk<T>(arr: T[], size: number): T[][] {
 	const res: T[][] = []
 	for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size))
 	return res
+}
+
+type PlannedExerciseItem = {
+	row: typeof lessonItems.$inferInsert
+	targetId: number
+	isReview: boolean
+}
+
+function orderExerciseItems(targets: PlannedExerciseItem[], reviews: PlannedExerciseItem[]) {
+	const ordered: PlannedExerciseItem[] = []
+	const search = (remainingTargets: PlannedExerciseItem[], remainingReviews: PlannedExerciseItem[]): boolean => {
+		if (remainingTargets.length === 0 && remainingReviews.length === 0) return true
+		const previous = ordered.at(-1)
+		const candidates = [...remainingTargets, ...remainingReviews]
+		for (const candidate of candidates) {
+			if (previous && previous.row.exerciseType === candidate.row.exerciseType) continue
+			if (previous?.isReview && candidate.isReview) continue
+			if (previous?.targetId === candidate.targetId) continue
+			ordered.push(candidate)
+			const nextTargets = remainingTargets.filter(item => item !== candidate)
+			const nextReviews = remainingReviews.filter(item => item !== candidate)
+			if (search(nextTargets, nextReviews)) return true
+			ordered.pop()
+		}
+		return false
+	}
+	if (targets.length === 0) return reviews.map(item => item.row)
+	const firstTarget = targets[0]
+	ordered.push(firstTarget)
+	const possible = search(targets.slice(1), reviews)
+	return possible ? ordered.map(item => item.row) : [...targets, ...reviews].map(item => item.row)
 }
 
 function normalizeToken(value: string) {
@@ -152,7 +183,6 @@ async function main() {
 	for (const topic of TOPICS) {
 		const topicWords = insertedWords.filter(w => w.topic === topic.slug)
 		const topicSentences = insertedSentences.filter(s => s.topic === topic.slug)
-		const hasPinnedSentences = topicSentences.some(s => s.lesson !== undefined)
 		const lessonNumbers = [...new Set(topicWords.map(w => w.lesson).filter((n): n is number => typeof n === 'number'))].sort(
 			(a, b) => a - b
 		)
@@ -175,15 +205,6 @@ async function main() {
 					taughtTokens.add(normalized)
 				}
 			}
-			const availableSentences = topicSentences.filter(s => sentenceUsesKnownTokens(s, availableTokens))
-			const pinnedSentences = topicSentences.filter(s => s.lesson === li + 1)
-			const fillSentence =
-				pinnedSentences.find(s => s.exercise === 'fill_gap') ??
-				(!hasPinnedSentences ? availableSentences[li * 2] : undefined)
-			const buildSentence =
-				pinnedSentences.find(s => s.exercise === 'build_sentence') ??
-				(!hasPinnedSentences ? availableSentences[li * 2 + 1] : undefined)
-
 			const lessonRows = await db
 				.insert(lessons)
 				.values({
@@ -199,20 +220,17 @@ async function main() {
 			orderNum++
 			contentLessons++
 
-			const items: (typeof lessonItems.$inferInsert)[] = []
-			const addWord = (wordId: number, type: string) =>
-				items.push({
+			const targetItems: PlannedExerciseItem[] = []
+			const reviewItems: PlannedExerciseItem[] = []
+			const addWord = (wordId: number, type: string, isReview: boolean) => {
+				const planned: PlannedExerciseItem = { targetId: wordId, isReview, row: {
 					lessonId: lesson.id,
 					wordId,
 					sentenceId: null,
 					exerciseType: type
-				})
-
-			// До трёх новых карточечных слов: пары и один закрепляющий тип.
-			for (const w of newWords) addWord(w.id, 'match_pairs')
-			if (newWords[0]) addWord(newWords[0].id, 'translate')
-			if (newWords[1]) addWord(newWords[1].id, 'choose_spelling')
-
+				} }
+				;(isReview ? reviewItems : targetItems).push(planned)
+			}
 
 			// Плановые повторы: следующий урок, затем через 2, 3, 4 и 5 уроков.
 			// Повтор не становится карточкой: buildLesson отличает его от новых слов.
@@ -220,9 +238,68 @@ async function main() {
 				.sort((a, b) => a.dueOrder - b.dueOrder)
 				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
 				.slice(0, MAX_SCHEDULED_REVIEWS)
-			for (const [index, review] of dueReviews.entries()) {
-				addWord(review.id, index % 2 === 0 ? 'translate' : 'choose_spelling')
+			const reviewWordIds = dueReviews.map(review => review.id)
+			const pairWordIds = [...newWords.slice(0, 3).map(w => w.id), ...reviewWordIds.slice(0, 2)]
+			const usedSentences = new Set<number>()
+			for (const [index, w] of newWords.entries()) {
+				const tokens = new Set(w.arPlain.split(/\s+/).map(normalizeToken))
+				const targetExercise = index % 2 === 0 ? 'build_sentence' : 'fill_gap'
+				const sentence = topicSentences.find(s => {
+					if (s.lesson !== li + 1 || usedSentences.has(s.id)) return false
+					const blocks = typeof s.blocks === 'string' ? JSON.parse(s.blocks) as string[] : s.blocks
+					const containsWholeTarget = [...tokens].every(token =>
+						blocks.some(block => block.split(/\s+/).some(part => normalizeToken(part) === token))
+					)
+					if (!containsWholeTarget) return false
+					return s.exercise === targetExercise &&
+						(targetExercise === 'build_sentence' || normalizeToken(s.answer).split(/\s+/).some(token => tokens.has(token)))
+				})
+				if ((w.pos === 'phrase' || w.pos === 'verb') && sentence) {
+					usedSentences.add(sentence.id)
+					targetItems.push({ targetId: w.id, isReview: false, row: {
+						lessonId: lesson.id,
+						wordId: w.id,
+						sentenceId: sentence.id,
+						exerciseType: sentence.exercise ?? (index % 2 === 0 ? 'build_sentence' : 'fill_gap')
+					} })
+				} else if (w.pos === 'phrase' || w.pos === 'verb') {
+					const phraseTokens = w.ar.split(/\s+/)
+					const gapToken = phraseTokens.at(-1)!
+					const gapAnswer = normalizeToken(gapToken)
+					const gapText = phraseTokens.slice(0, -1).join(' ') + (phraseTokens.length > 1 ? ' ' : '') + '___'
+					const [created] = await db.insert(sentences).values({
+						level: w.level,
+						topic: w.topic,
+						arWithGap: targetExercise === 'fill_gap' ? gapText : w.ar,
+						ru: w.ru,
+						tr: w.tr,
+						answer: targetExercise === 'fill_gap' ? gapAnswer : w.ar,
+						blocks: JSON.stringify(phraseTokens)
+					}).returning()
+					targetItems.push({
+						targetId: w.id,
+						isReview: false,
+						row: {
+							lessonId: lesson.id,
+							wordId: w.id,
+							sentenceId: created.id,
+							exerciseType: targetExercise
+						}
+					})
+				} else {
+					addWord(w.id, index % 2 === 0 ? 'translate' : 'choose_spelling', false)
+				}
 			}
+			for (const [index, review] of dueReviews.entries()) {
+				addWord(review.id, index % 2 === 0 ? 'translate' : 'choose_spelling', true)
+			}
+			const items = orderExerciseItems(targetItems, reviewItems)
+			for (const wordId of pairWordIds) items.push({
+				lessonId: lesson.id,
+				wordId,
+				sentenceId: null,
+				exerciseType: 'match_pairs'
+			})
 
 			// Регистрируем следующие интервалы для новых слов текущего урока.
 			for (const w of newWords) {
@@ -232,24 +309,6 @@ async function main() {
 					entries.push({ id: w.id, dueOrder: targetOrder })
 					scheduledReviews.set(targetOrder, entries)
 				}
-			}
-
-			// Два предложения на урок: пропуск + сборка фразы
-			if (fillSentence) {
-				items.push({
-					lessonId: lesson.id,
-					wordId: null,
-					sentenceId: fillSentence.id,
-					exerciseType: 'fill_gap'
-				})
-			}
-			if (buildSentence) {
-				items.push({
-					lessonId: lesson.id,
-					wordId: null,
-					sentenceId: buildSentence.id,
-					exerciseType: 'build_sentence'
-				})
 			}
 
 			if (items.length > 0) {
