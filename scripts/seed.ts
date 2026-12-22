@@ -9,7 +9,7 @@ type LessonRow = typeof lessons.$inferSelect
 type ItemRow = typeof lessonItems.$inferSelect
 type WordRow = typeof words.$inferSelect
 
-function chunk<T>(values: T[], size = 40): T[][] {
+function chunk<T>(values: T[], size = 80): T[][] {
 	const result: T[][] = []
 	for (let index = 0; index < values.length; index += size) result.push(values.slice(index, index + size))
 	return result

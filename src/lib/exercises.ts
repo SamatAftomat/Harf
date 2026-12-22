@@ -249,7 +249,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	const allSentences = await db.select().from(sentences)
 	const wordById = new Map(allWords.map(word => [word.id, word]))
 	const sentenceById = new Map(allSentences.map(sentence => [sentence.id, sentence]))
-	if (items.every(item => item.orderInLesson !== null)) {
+	if (items.every(item => item.orderInLesson !== null && Number.isInteger(item.orderInLesson) && item.orderInLesson > 0)) {
 		return buildPlannedLesson(lesson, items, allWords, wordById, sentenceById, deviceId)
 	}
 	return buildLegacyLesson(lesson, items, allWords, wordById, sentenceById, deviceId)
