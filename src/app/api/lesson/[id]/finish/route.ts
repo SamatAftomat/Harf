@@ -13,7 +13,7 @@ export async function POST(
   }
   const body = (await req.json().catch(() => null)) ?? {};
   try {
-    const result = await finishLessonAttempt(readAttemptKey(body, lessonId));
+    const result = await finishLessonAttempt(readAttemptKey(body, lessonId), body.responses);
     return NextResponse.json(result);
   } catch (error) {
     if (error instanceof AttemptError) {

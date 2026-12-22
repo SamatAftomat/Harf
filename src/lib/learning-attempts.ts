@@ -1,16 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { and, eq, isNull, lt, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { learningAttempts, lessonItems, lessons, userStats } from '@/db/schema'
 import { publicExercise, type StoredExercise } from '@/lib/exercises'
-import type { ExerciseFeedback, FeedbackMap, LessonResult, PairFeedback } from '@/lib/exercise-types'
-import { computeStreak, getOrCreateStats, today, updateStrength, type DbTransaction } from '@/lib/session'
+import type { FeedbackMap, LessonResult } from '@/lib/exercise-types'
+import { AttemptError, checkAnswer, checkPair } from '@/lib/exercise-feedback'
+import { computeStreak, getOrCreateStats, today, updateStrengths, type DbTransaction } from '@/lib/session'
 
-export class AttemptError extends Error {
-	constructor(message: string, public readonly status = 400) {
-		super(message)
-	}
-}
+export { AttemptError }
 
 export function validDeviceId(value: unknown): value is string {
 	return typeof value === 'string' && value.trim().length > 0 && value.length <= 128
@@ -62,7 +59,7 @@ export async function createAttempt(
 			exercises: JSON.stringify(exercises)
 		})
 	})
-	return { attemptId, exercises: exercises.map(publicExercise) }
+	return { attemptId, exercises: exercises.map(exercise => publicExercise(exercise, lessonId !== null)) }
 }
 
 type AttemptKey = { attemptId: string; deviceId: string; lessonId: number | null }
@@ -88,57 +85,14 @@ async function loadAttempt(tx: DbTransaction, key: AttemptKey) {
 	}
 }
 
-function checkPair(
-	exercise: Extract<StoredExercise, { type: 'match_pairs' }>,
-	previous: ExerciseFeedback | undefined,
-	response: unknown
-): PairFeedback {
-	const state: PairFeedback = previous?.type === 'pairs' ? previous : {
-		type: 'pairs', complete: false, correct: false, matched: [], wrongLeftIds: []
-	}
-	if (state.complete) return state
-	if (typeof response !== 'object' || response === null) throw new AttemptError('invalid pair')
-	const { leftId, rightId } = response as { leftId?: unknown; rightId?: unknown }
-	const left = exercise.pairs.find(pair => pair.leftId === leftId)
-	const right = exercise.pairs.find(pair => pair.rightId === rightId)
-	if (!left || !right) throw new AttemptError('invalid pair')
-
-	// Повтор уже принятого запроса не меняет результат.
-	if (state.matched.some(move => move.leftId === left.leftId && move.rightId === right.rightId)) return state
-	if (state.matched.some(move => move.leftId === left.leftId || move.rightId === right.rightId)) {
-		throw new AttemptError('pair already matched', 409)
-	}
-	if (left.rightId === right.rightId) {
-		state.matched.push({ leftId: left.leftId, rightId: right.rightId })
-	} else if (!state.wrongLeftIds.includes(left.leftId)) {
-		state.wrongLeftIds.push(left.leftId)
-	}
-	state.complete = state.matched.length === exercise.pairs.length
-	state.correct = state.complete && state.wrongLeftIds.length === 0
-	if (state.complete) state.correctAnswer = exercise.pairs.map(pair => `${pair.ar} — ${pair.ru}`).join(' • ')
-	return state
-}
-
-function checkAnswer(exercise: Exclude<StoredExercise, { type: 'match_pairs' }>, response: unknown): ExerciseFeedback {
-	let submitted: string | string[]
-	if (exercise.type === 'build_sentence') {
-		if (!Array.isArray(response) || response.length !== exercise.blocks.length || response.some(value => typeof value !== 'string')) {
-			throw new AttemptError('invalid sentence blocks')
-		}
-		// Каждый блок можно использовать ровно столько раз, сколько он дан в задании.
-		const remaining = [...exercise.blocks]
-		for (const block of response) {
-			const index = remaining.indexOf(block)
-			if (index === -1) throw new AttemptError('invalid sentence blocks')
-			remaining.splice(index, 1)
-		}
-		submitted = response
-	} else {
-		if (typeof response !== 'string' || !exercise.options.includes(response)) throw new AttemptError('invalid option')
-		submitted = response
-	}
-	const value = Array.isArray(submitted) ? submitted.join(' ') : submitted
-	return { type: 'answer', complete: true, correct: value === exercise.answer, correctAnswer: exercise.answer, submitted }
+function recordResponse(exercise: StoredExercise, feedback: FeedbackMap, response: unknown) {
+	const previous = feedback[exercise.id]
+	if (previous?.complete) return previous
+	const result = exercise.type === 'match_pairs'
+		? checkPair(exercise, previous, response)
+		: checkAnswer(exercise, response)
+	feedback[exercise.id] = result
+	return result
 }
 
 export async function submitAttemptAnswer(key: AttemptKey, exerciseId: unknown, response: unknown) {
@@ -151,13 +105,26 @@ export async function submitAttemptAnswer(key: AttemptKey, exerciseId: unknown, 
 		if (previous?.complete) return previous
 		if (attempt.result) throw new AttemptError('attempt completed', 409)
 
-		const result = exercise.type === 'match_pairs'
-			? checkPair(exercise, previous, response)
-			: checkAnswer(exercise, response)
-		feedback[exercise.id] = result
+		const result = recordResponse(exercise, feedback, response)
 		await tx.update(learningAttempts).set({ feedback: JSON.stringify(feedback) }).where(eq(learningAttempts.id, attempt.id))
 		return result
 	})
+}
+
+// В уроке отправляем фактические ответы одной пачкой после последнего задания.
+// Старые клиенты могут по-прежнему сохранять каждый ответ отдельно.
+function recordLessonResponses(exercises: StoredExercise[], feedback: FeedbackMap, responses: unknown) {
+	if (responses === undefined) return
+	const maxResponses = exercises.reduce((total, exercise) =>
+		total + (exercise.type === 'match_pairs' ? exercise.pairs.length * 2 : 1), 0)
+	if (!Array.isArray(responses) || responses.length > maxResponses) throw new AttemptError('invalid responses')
+	for (const entry of responses) {
+		if (typeof entry !== 'object' || entry === null) throw new AttemptError('invalid response')
+		const { exerciseId, response } = entry as { exerciseId?: unknown; response?: unknown }
+		const exercise = exercises.find(item => item.id === exerciseId)
+		if (!exercise) throw new AttemptError('exercise not found', 404)
+		recordResponse(exercise, feedback, response)
+	}
 }
 
 function countResults(exercises: StoredExercise[], feedback: FeedbackMap) {
@@ -169,7 +136,7 @@ function countResults(exercises: StoredExercise[], feedback: FeedbackMap) {
 
 // Начисления и прогресс фиксируются в одной транзакции. Повторный запрос
 // завершения возвращает сохранённый результат без дополнительных начислений.
-export async function finishLessonAttempt(key: AttemptKey): Promise<LessonResult> {
+export async function finishLessonAttempt(key: AttemptKey, responses?: unknown): Promise<LessonResult> {
 	await ensureAttemptStorage()
 	return db.transaction(async tx => {
 		const { attempt, exercises, feedback } = await loadAttempt(tx, key)
@@ -177,6 +144,7 @@ export async function finishLessonAttempt(key: AttemptKey): Promise<LessonResult
 		if (attempt.lessonId === null || attempt.lessonOrder === null) throw new AttemptError('invalid lesson attempt')
 		const [lesson] = await tx.select().from(lessons).where(eq(lessons.id, attempt.lessonId)).limit(1)
 		if (!lesson || lesson.orderNum !== attempt.lessonOrder) throw new AttemptError('lesson changed, restart it', 409)
+		recordLessonResponses(exercises, feedback, responses)
 		const { correctCount, total } = countResults(exercises, feedback)
 
 		// За один урок слово получает одну оценку. Ошибка в любом задании
@@ -193,9 +161,7 @@ export async function finishLessonAttempt(key: AttemptKey): Promise<LessonResult
 				wordResults.set(exercise.wordId, (wordResults.get(exercise.wordId) ?? true) && result.correct)
 			}
 		}
-		for (const [wordId, correct] of wordResults) {
-			await updateStrength(key.deviceId, wordId, correct, attempt.lessonOrder, tx)
-		}
+		await updateStrengths(key.deviceId, wordResults, attempt.lessonOrder, tx)
 
 		const stats = await getOrCreateStats(key.deviceId, tx)
 		const xpGain = Math.round(10 + correctCount / total * 10)
@@ -203,15 +169,18 @@ export async function finishLessonAttempt(key: AttemptKey): Promise<LessonResult
 		const { streak, freezeCount } = computeStreak(stats.lastActivityDate, stats.streak, stats.freezeCount)
 		const completed: number[] = JSON.parse(stats.completedLessons)
 		if (!completed.includes(attempt.lessonId)) completed.push(attempt.lessonId)
+		const contentLessons = await tx.selectDistinct({ id: lessons.id, orderNum: lessons.orderNum }).from(lessons)
+			.innerJoin(lessonItems, eq(lessonItems.lessonId, lessons.id)).orderBy(asc(lessons.orderNum))
+		const nextLessonId = contentLessons.find(item => !completed.includes(item.id))?.id ?? null
 		const result: LessonResult = {
 			xpGain, gemGain, streak, correctCount, total,
-			xp: stats.xp + xpGain, gems: stats.gems + gemGain, completedLessons: completed
+			xp: stats.xp + xpGain, gems: stats.gems + gemGain, completedLessons: completed, nextLessonId
 		}
 		await tx.update(userStats).set({
 			xp: stats.xp + xpGain, gems: stats.gems + gemGain, streak, freezeCount,
 			lastActivityDate: today(), completedLessons: JSON.stringify(completed)
 		}).where(eq(userStats.id, stats.id))
-		await tx.update(learningAttempts).set({ result: JSON.stringify(result) }).where(eq(learningAttempts.id, attempt.id))
+		await tx.update(learningAttempts).set({ feedback: JSON.stringify(feedback), result: JSON.stringify(result) }).where(eq(learningAttempts.id, attempt.id))
 		return result
 	})
 }

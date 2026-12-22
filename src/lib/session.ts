@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { userStats, userProgress, words } from "@/db/schema";
-import { eq, and, lte, asc, desc, min, notInArray } from "drizzle-orm";
+import { eq, and, lte, asc, desc, min, notInArray, inArray, sql } from "drizzle-orm";
 
 export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type SessionDb = typeof db | DbTransaction;
@@ -71,84 +71,97 @@ export function computeStreak(
   return { streak: 1, freezeCount };
 }
 
-// Обновить успеваемость слова по кривой забывания.
-// правильно: stage++ и следующий интервал из REVIEW_INTERVALS;
-// ошибка: stage=0, lapses++, повтор через 1 урок (как в SM-2).
-export async function updateStrength(
-  deviceId: string,
-  wordId: number,
-  correct: boolean,
-  lessonOrder: number = 1,
-  connection: SessionDb = db
-) {
-  const progressKey = and(eq(userProgress.deviceId, deviceId), eq(userProgress.wordId, wordId));
-  const rows = await connection
-    .select()
-    .from(userProgress)
-    .where(progressKey)
-    .orderBy(desc(userProgress.lastSeenAt), desc(userProgress.id))
-    .limit(1);
+type ProgressRow = typeof userProgress.$inferSelect;
 
-  const now = new Date().toISOString();
-
-  if (rows.length === 0) {
+// Рассчитать новый интервал, сохраняя правило раннего повторения.
+function progressAfterAnswer(current: ProgressRow | undefined, correct: boolean, lessonOrder: number) {
+  if (!current) {
     const stage = correct ? 1 : 0;
-    const gap = REVIEW_INTERVALS[0];
-    await connection.insert(userProgress).values({
-      deviceId,
-      wordId,
+    return {
       strength: stage,
-      lastSeenAt: now,
-      nextReviewAt: null,
       reviewStage: stage,
       lastSeenLessonOrder: lessonOrder,
-      dueLessonOrder: lessonOrder + gap,
+      dueLessonOrder: lessonOrder + REVIEW_INTERVALS[0],
       lapses: correct ? 0 : 1,
-    });
-    return stage;
+    };
   }
 
-  const current = rows[0];
   const effectiveOrder = Math.max(lessonOrder, current.lastSeenLessonOrder ?? 0);
-
-  // Ранний повтор закрепляет слово, но не ускоряет расписание.
   if (correct && current.dueLessonOrder !== null && lessonOrder < current.dueLessonOrder) {
-    await connection.update(userProgress).set({
+    return {
       strength: current.reviewStage,
-      lastSeenAt: now,
       reviewStage: current.reviewStage,
       lastSeenLessonOrder: current.lastSeenLessonOrder,
       dueLessonOrder: current.dueLessonOrder,
       lapses: current.lapses,
-    }).where(progressKey);
-    return current.reviewStage;
+    };
   }
-  let stage = current.reviewStage;
-  let lapses = current.lapses;
-  let gap: number;
+  const stage = correct ? Math.min(current.reviewStage + 1, 5) : 0;
+  const gap = correct ? REVIEW_INTERVALS[Math.min(current.reviewStage, REVIEW_INTERVALS.length - 1)] : REVIEW_INTERVALS[0];
+  return {
+    strength: stage,
+    reviewStage: stage,
+    lastSeenLessonOrder: effectiveOrder,
+    dueLessonOrder: effectiveOrder + gap,
+    lapses: current.lapses + (correct ? 0 : 1),
+  };
+}
 
-  if (correct) {
-    gap = REVIEW_INTERVALS[Math.min(stage, REVIEW_INTERVALS.length - 1)];
-    stage = Math.min(stage + 1, 5);
-  } else {
-    stage = 0;
-    lapses += 1;
-    gap = REVIEW_INTERVALS[0];
+// Прогресс всех слов урока читаем и сохраняем двумя запросами в одной транзакции.
+export async function updateStrengths(
+  deviceId: string,
+  results: Map<number, boolean>,
+  lessonOrder: number,
+  connection?: SessionDb
+): Promise<Map<number, number>> {
+  if (results.size === 0) return new Map();
+  if (!connection) return db.transaction(tx => updateStrengths(deviceId, results, lessonOrder, tx));
+
+  const rows = await connection.select().from(userProgress)
+    .where(and(eq(userProgress.deviceId, deviceId), inArray(userProgress.wordId, [...results.keys()])))
+    .orderBy(desc(userProgress.lastSeenAt), desc(userProgress.id));
+  const byWord = new Map<number, ProgressRow[]>();
+  for (const row of rows) {
+    const sameWord = byWord.get(row.wordId) ?? [];
+    sameWord.push(row);
+    byWord.set(row.wordId, sameWord);
   }
 
-  await connection
-    .update(userProgress)
-    .set({
-      strength: stage,
-      lastSeenAt: now,
-      reviewStage: stage,
-      lastSeenLessonOrder: effectiveOrder,
-      dueLessonOrder: effectiveOrder + gap,
-      lapses,
-    })
-    .where(progressKey);
+  const now = new Date().toISOString();
+  const values: typeof userProgress.$inferInsert[] = [];
+  const stages = new Map<number, number>();
+  for (const [wordId, correct] of results) {
+    const existing = byWord.get(wordId) ?? [];
+    const update = progressAfterAnswer(existing[0], correct, lessonOrder);
+    const value = { deviceId, wordId, lastSeenAt: now, ...update };
+    // У старых данных могут быть дубли: обновляем все записи этого слова.
+    if (existing.length) {
+      for (const row of existing) values.push({ id: row.id, ...value });
+    } else {
+      values.push(value);
+    }
+    stages.set(wordId, update.reviewStage);
+  }
 
-  return stage;
+  await connection.insert(userProgress).values(values).onConflictDoUpdate({
+    target: userProgress.id,
+    set: {
+      strength: sql`excluded.strength`,
+      lastSeenAt: sql`excluded.last_seen_at`,
+      reviewStage: sql`excluded.review_stage`,
+      lastSeenLessonOrder: sql`excluded.last_seen_lesson_order`,
+      dueLessonOrder: sql`excluded.due_lesson_order`,
+      lapses: sql`excluded.lapses`,
+    },
+  });
+  return stages;
+}
+
+export async function updateStrength(
+  deviceId: string, wordId: number, correct: boolean, lessonOrder = 1, connection?: SessionDb
+) {
+  const stages = await updateStrengths(deviceId, new Map([[wordId, correct]]), lessonOrder, connection);
+  return stages.get(wordId)!;
 }
 
 // Слова, которые пора повторить на уроке с номером lessonOrder.

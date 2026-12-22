@@ -1,29 +1,35 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PairExercise, PairFeedback, PairMove } from '@/lib/exercise-types'
 
-// Соединение пар проверяется на сервере после каждого выбора.
+// Отклик на соединение пары отображается сразу после нажатия.
 type Props = {
 	left: PairExercise['left']
 	right: PairExercise['right']
 	feedback?: PairFeedback
-	onMove: (move: PairMove) => Promise<PairFeedback | undefined>
+	onMove: (move: PairMove) => PairFeedback | undefined
 }
 
 export default function MatchPairsExercise({ left, right, feedback, onMove }: Props) {
 	const [selectedAr, setSelectedAr] = useState<string | null>(null)
 	const [wrongFlash, setWrongFlash] = useState<string | null>(null)
+	const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const matched = feedback?.matched ?? []
 
-	async function pickRu(rightId: string) {
+	useEffect(() => () => {
+		if (flashTimer.current !== null) clearTimeout(flashTimer.current)
+	}, [])
+
+	function pickRu(rightId: string) {
 		if (selectedAr === null || feedback?.complete || matched.some(move => move.rightId === rightId)) return
-		const response = await onMove({ leftId: selectedAr, rightId })
+		const response = onMove({ leftId: selectedAr, rightId })
 		if (!response) return
 
 		if (!response.matched.some(move => move.leftId === selectedAr && move.rightId === rightId)) {
+			if (flashTimer.current !== null) clearTimeout(flashTimer.current)
 			setWrongFlash(rightId)
-			setTimeout(() => setWrongFlash(value => value === rightId ? null : value), 600)
+			flashTimer.current = setTimeout(() => setWrongFlash(null), 600)
 		}
 		setSelectedAr(null)
 	}

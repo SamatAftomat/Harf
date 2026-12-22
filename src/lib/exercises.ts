@@ -3,18 +3,20 @@ import { words, sentences, lessonItems, lessons } from '@/db/schema'
 import { asc, eq, lte, lt, inArray } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { getDueWords } from '@/lib/session'
-import type { ChoiceExercise, Exercise, SentenceExercise } from '@/lib/exercise-types'
+import type { AnswerExercise, Exercise, PairDefinition, PracticeExercise } from '@/lib/exercise-types'
 
 // Транскрипция русскими буквами показывается только во флешкартах урока,
 // в самих упражнениях её нет.
 
 export type StoredExercise =
-	| ((ChoiceExercise | SentenceExercise) & { answer: string })
+	| AnswerExercise
 	| {
 			id: string
 			type: 'match_pairs'
-			pairs: { wordId: number; leftId: string; rightId: string; ar: string; ru: string }[]
+			pairs: (PairDefinition & { wordId: number })[]
 	  }
+
+const MAX_LESSON_EXERCISES = 14
 
 // Перемешать массив (Fisher–Yates)
 export function shuffle<T>(arr: T[]): T[] {
@@ -47,16 +49,21 @@ function shuffleBlocks(blocks: string[]): string[] {
 	return mixed
 }
 
-// На клиент отправляем только задание; правильный ответ остаётся на сервере.
-export function publicExercise(exercise: StoredExercise): Exercise {
+// В уроке решение нужно для мгновенного отклика. Во вступительном тесте
+// отправляем только вопрос, сохраняя проверку каждого ответа на сервере.
+export function publicExercise(exercise: StoredExercise, includeSolution = false): Exercise | PracticeExercise {
 	if (exercise.type === 'match_pairs') {
-		return {
+		const question = {
 			id: exercise.id,
 			type: exercise.type,
 			left: exercise.pairs.map(pair => ({ id: pair.leftId, ar: pair.ar })),
 			right: shuffle(exercise.pairs.map(pair => ({ id: pair.rightId, ru: pair.ru })))
 		}
+		return includeSolution
+			? { ...question, pairs: exercise.pairs.map(({ leftId, rightId, ar, ru }) => ({ leftId, rightId, ar, ru })) }
+			: question
 	}
+	if (includeSolution) return exercise
 	const { answer, ...question } = exercise
 	return question
 }
@@ -132,21 +139,22 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	const newWordIds = new Set(
 		[...currentWordIds].filter(id => !previouslyTaughtWordIds.has(id))
 	)
+	// Резервируем последнее задание для пар, даже в старых уроках без него.
+	const plannedPairIds = items.filter(item => item.exerciseType === 'match_pairs').map(item => item.wordId)
+	const pairIds = [...new Set(plannedPairIds)].filter((id): id is number => id !== null && wordById.has(id))
+	const fallbackPairIds = [...newWordIds, ...currentWordIds].filter(id => wordById.has(id))
+	const matchWords = [...new Set(pairIds.length > 0 ? pairIds : fallbackPairIds)]
+		.slice(0, 5).map(id => wordById.get(id)!)
 
 	const dueWords = deviceId
-		? await getDueWords(deviceId, lesson.orderNum, 6, [...currentWordIds])
+		? await getDueWords(deviceId, lesson.orderNum, 6, [...newWordIds, ...matchWords.map(word => word.id)])
 		: []
 	const availableWords = [...new Map([...taughtWords, ...dueWords].map(w => [w.id, w])).values()]
 	const translations = availableWords.map(w => w.ru)
 	const spellings = availableWords.map(w => w.ar)
 	const allTranslations = allWords.map(w => w.ru)
 	const allSpellings = allWords.map(w => w.ar)
-	const exercises: StoredExercise[] = []
-	const matchWords: {
-		wordId: number
-		ar: string
-		ru: string
-	}[] = []
+	const exercises: AnswerExercise[] = []
 
 	for (const item of items) {
 		const w = item.wordId ? wordById.get(item.wordId) : null
@@ -188,7 +196,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				break
 			}
 			case 'fill_gap': {
-				if (!s || !item.wordId) break
+				if (!s || !w) break
 				const vocalized = /[\u064B-\u065F\u0670]/.test(s.answer)
 				const tokens = (pool: typeof allWords) => pool.flatMap(w =>
 					(vocalized ? w.ar : w.arPlain).split(/\s+/).map(token => token.replace(/[؟،,.!?]/g, ''))
@@ -197,7 +205,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					id: `g-${item.id}`,
 					type: 'fill_gap',
 					sentenceId: s.id,
-					wordId: item.wordId,
+					wordId: w.id,
 					arWithGap: s.arWithGap,
 					ru: s.ru,
 					options: buildOptions(
@@ -211,7 +219,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				break
 			}
 			case 'build_sentence': {
-				if (!s || !item.wordId) break
+				if (!s || !w) break
 				const blocks = JSON.parse(s.blocks) as string[]
 				// Правильный ответ — вся фраза из блоков в исходном порядке,
 				// а не s.answer (это одно слово для заполнения пропуска).
@@ -220,28 +228,34 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					id: `b-${item.id}`,
 					type: 'build_sentence',
 					sentenceId: s.id,
-					wordId: item.wordId,
+					wordId: w.id,
 					ru: s.ru,
 					blocks: shuffleBlocks(blocks),
 					answer
 				})
 				break
 			}
-			case 'match_pairs': {
-				if (!w || matchWords.some(pair => pair.wordId === w.id)) break
-				matchWords.push({
-					wordId: w.id,
-					ar: w.ar,
-					ru: w.ru
-				})
-				break
-			}
 		}
 	}
 
-	// Персональные повторы дополняют учебный план, включая слова из других тем.
-	for (const [index, word] of dueWords.entries()) {
-		const review: StoredExercise = index % 2 === 0
+	// Сохраняем задания для новых слов, затем отдаём свободные места
+	// персональным повторам. Оставшиеся места занимают плановые повторы.
+	const regularLimit = MAX_LESSON_EXERCISES - 1
+	const targets = exercises.filter(exercise => newWordIds.has(exercise.wordId)).slice(0, regularLimit)
+	const plannedReviews = exercises.filter(exercise => !newWordIds.has(exercise.wordId))
+	const selectedDue = dueWords.slice(0, regularLimit - targets.length)
+	const selectedDueIds = new Set(selectedDue.map(word => word.id))
+	const duePlanned = selectedDue.flatMap(word => {
+		const review = plannedReviews.find(exercise => exercise.wordId === word.id)
+		return review ? [review] : []
+	})
+	const remainingReviews = plannedReviews.filter(exercise => !selectedDueIds.has(exercise.wordId))
+		.slice(0, regularLimit - targets.length - selectedDue.length)
+	const keptIds = new Set([...targets, ...duePlanned, ...remainingReviews].map(exercise => exercise.id))
+	const limitedExercises: StoredExercise[] = exercises.filter(exercise => keptIds.has(exercise.id))
+	const plannedDueIds = new Set(duePlanned.map(exercise => exercise.wordId))
+	for (const [index, word] of selectedDue.filter(word => !plannedDueIds.has(word.id)).entries()) {
+		const review: AnswerExercise = index % 2 === 0
 			? {
 				id: `r-${word.id}`, type: 'translate', wordId: word.id,
 				promptAr: word.ar, options: buildOptions(word.ru, translations, 4, allTranslations), answer: word.ru
@@ -250,16 +264,16 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				id: `r-${word.id}`, type: 'choose_spelling', wordId: word.id,
 				promptRu: word.ru, options: buildOptions(word.ar, spellings, 3, allSpellings), answer: word.ar
 			}
-		exercises.push(review)
+		limitedExercises.push(review)
 	}
 
-	// Пары идут последними: три новых слова и до двух слов для повторения.
+	// Соединение пар всегда завершает урок.
 	if (matchWords.length > 0) {
-		exercises.push({
+		limitedExercises.push({
 			id: 'm-pairs',
 			type: 'match_pairs',
-			pairs: matchWords.slice(0, 5).map(word => ({
-				wordId: word.wordId, ar: word.ar, ru: word.ru,
+			pairs: matchWords.map(word => ({
+				wordId: word.id, ar: word.ar, ru: word.ru,
 				leftId: randomUUID(), rightId: randomUUID()
 			}))
 		})
@@ -285,5 +299,5 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		}
 	}
 	const cards = [...cardMap.values()]
-	return { lesson, exercises, cards }
+	return { lesson, exercises: limitedExercises, cards }
 }

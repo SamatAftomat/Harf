@@ -10,7 +10,8 @@ import FillGapExercise from '@/components/exercises/FillGapExercise'
 import MatchPairsExercise from '@/components/exercises/MatchPairsExercise'
 import ChooseSpellingExercise from '@/components/exercises/ChooseSpellingExercise'
 import BuildSentenceExercise from '@/components/exercises/BuildSentenceExercise'
-import type { Exercise, ExerciseFeedback, FeedbackMap, LessonResult, PairMove } from '@/lib/exercise-types'
+import { checkAnswer, checkPair } from '@/lib/exercise-feedback'
+import type { PracticeExercise, ExerciseResponse, FeedbackMap, LessonResult, PairMove, SubmittedResponse } from '@/lib/exercise-types'
 
 
 type Lesson = { id: number; title: string; orderNum: number }
@@ -28,16 +29,18 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 	const router = useRouter()
 	const [lesson, setLesson] = useState<Lesson | null>(null)
 	const [attemptId, setAttemptId] = useState('')
-	const [exercises, setExercises] = useState<Exercise[]>([])
+	const [exercises, setExercises] = useState<PracticeExercise[]>([])
 	const [cards, setCards] = useState<Card[]>([])
 	const [showCards, setShowCards] = useState(false)
 	const [cardsIntroDone, setCardsIntroDone] = useState(false)
-	const [nextLessonId, setNextLessonId] = useState<number | null>(null)
 	const [idx, setIdx] = useState(0)
 	const [draft, setDraft] = useState<string | null>(null)
 	const [builtBlocks, setBuiltBlocks] = useState<string[]>([])
 	const [feedback, setFeedback] = useState<FeedbackMap>({})
+	const feedbackRef = useRef<FeedbackMap>({})
+	const responses = useRef<SubmittedResponse[]>([])
 	const [result, setResult] = useState<LessonResult | null>(null)
+	const [finishScreen, setFinishScreen] = useState(false)
 	const [error, setError] = useState(false)
 	const [requestError, setRequestError] = useState('')
 	const [busy, setBusy] = useState(false)
@@ -54,7 +57,9 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 				return response.json()
 			})
 			.then(data => {
-				if (!data.lesson || !data.attemptId || !Array.isArray(data.exercises) || data.exercises.length === 0)
+				if (!data.lesson || !data.attemptId || !Array.isArray(data.exercises) || data.exercises.length === 0 ||
+					!data.exercises.every((exercise: PracticeExercise) => exercise.type === 'match_pairs'
+						? Array.isArray(exercise.pairs) : typeof exercise.answer === 'string'))
 					throw new Error('bad data')
 				if (controller.signal.aborted) return
 				setLesson(data.lesson)
@@ -80,31 +85,34 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 	const answeredCount = Object.values(feedback).filter(answer => answer.complete).length
 	const progress = exercises.length > 0 ? answeredCount / exercises.length * 100 : 0
 
-	async function submitResponse(response: string | string[] | PairMove) {
-		if (!current || checked || pending.current || !attemptId) return
-		pending.current = true
-		setBusy(true)
+	function submitResponse(response: ExerciseResponse) {
+		if (!current || pending.current || !attemptId) return
+		const previous = feedbackRef.current[current.id]
+		if (previous?.complete) return previous
 		setRequestError('')
 		try {
-			const answer = await apiPost<ExerciseFeedback>(`/api/lesson/${lessonId}/answer`, {
-				deviceId: getDeviceId(), attemptId, exerciseId: current.id, response
-			})
-			setFeedback(previous => ({ ...previous, [current.id]: answer }))
+			const answer = current.type === 'match_pairs'
+				? checkPair(current, previous, response)
+				: checkAnswer(current, response)
+			// Запоминаем только действия, меняющие оценку задания.
+			if (answer !== previous) {
+				responses.current.push({ exerciseId: current.id, response })
+				const updated = { ...feedbackRef.current, [current.id]: answer }
+				feedbackRef.current = updated
+				setFeedback(updated)
+			}
 			return answer
 		} catch {
 			setRequestError('Не удалось проверить ответ. Попробуй ещё раз.')
-		} finally {
-			pending.current = false
-			setBusy(false)
 		}
 	}
 
 	function check() {
 		if (!current || current.type === 'match_pairs') return
 		if (current.type === 'build_sentence') {
-			if (builtBlocks.length === current.blocks.length) void submitResponse(builtBlocks)
+			if (builtBlocks.length === current.blocks.length) submitResponse(builtBlocks)
 		} else if (selected !== null) {
-			void submitResponse(selected)
+			submitResponse(selected)
 		}
 	}
 
@@ -127,43 +135,37 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 	async function finish() {
 		if (pending.current || answeredCount !== exercises.length) return
 		pending.current = true
+		setFinishScreen(true)
 		setBusy(true)
 		setRequestError('')
 		try {
 			const response = await apiPost<LessonResult>(`/api/lesson/${lessonId}/finish`, {
-				deviceId: getDeviceId(), attemptId
+				deviceId: getDeviceId(), attemptId, responses: responses.current
 			})
-			try {
-				const session = await apiPost<{
-					lessons: { id: number; hasContent: boolean }[]
-					stats: { completedLessons: number[] }
-				}>('/api/session/start', { deviceId: getDeviceId() })
-				const next = session.lessons.find(item => item.hasContent && !session.stats.completedLessons.includes(item.id))
-				setNextLessonId(next?.id ?? null)
-			} catch {
-				setNextLessonId(null)
-			}
 			setResult(response)
 		} catch {
-			setRequestError('Не удалось сохранить урок. Нажми «Дальше», чтобы попробовать снова.')
+			setRequestError('Не удалось сохранить урок. Попробуй ещё раз.')
 		} finally {
 			pending.current = false
 			setBusy(false)
 		}
 	}
 
-	async function onPairMove(move: PairMove) {
-		const answer = await submitResponse(move)
+	function onPairMove(move: PairMove) {
+		const answer = submitResponse(move)
 		return answer?.type === 'pairs' ? answer : undefined
 	}
 
 	if (error) {
 		return (
 			<main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-				<p className="text-muted">Урок не найден.</p>
+				<p className="text-muted">Не удалось загрузить урок.</p>
+				<button onClick={onRepeat} className="rounded-2xl bg-emerald-deep px-6 py-3 font-semibold text-white">
+					Повторить попытку
+				</button>
 				<button
 					onClick={() => router.push('/learn')}
-					className="rounded-2xl bg-emerald-deep px-6 py-3 font-semibold text-white"
+					className="text-sm font-semibold text-emerald-deep underline"
 				>
 					К карте уроков
 				</button>
@@ -179,7 +181,7 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 		)
 	}
 
-	if (result) {
+	if (finishScreen) {
 		return (
 			<main className="relative flex min-h-dvh flex-col items-center justify-center px-6 text-center">
 				<div className="pattern pointer-events-none absolute inset-0" />
@@ -188,9 +190,9 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 						🏆
 					</div>
 					<h2 className="text-2xl font-bold text-emerald-deep">
-						Урок пройден!
+						{result ? 'Урок пройден!' : 'Урок завершён!'}
 					</h2>
-					<div className="flex gap-4">
+					{result && <div className="flex gap-4">
 						<div className="rounded-2xl bg-card px-5 py-3 shadow-sm">
 							<div className="text-2xl font-bold">+{result.xpGain}</div>
 							<div className="text-xs text-muted">XP</div>
@@ -203,14 +205,29 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 							<div className="text-2xl font-bold">🔥{result.streak}</div>
 							<div className="text-xs text-muted">стрик</div>
 						</div>
-					</div>
+					</div>}
 					<p className="text-muted">
-						Верно {result.correctCount} из {result.total}
+						Верно {result?.correctCount ?? correctCount} из {result?.total ?? exercises.length}
 					</p>
-					<div className="flex w-full flex-col gap-2 pt-1">
-						{nextLessonId && (
+					{!result && (
+						<div className="flex w-full flex-col gap-3" aria-live="polite">
+							{busy ? <p className="text-sm text-muted">Сохраняем результат…</p> : (
+								<>
+									<p role="alert" className="text-sm text-error">{requestError}</p>
+									<button onClick={finish} className="tap btn-primary rounded-2xl bg-emerald-deep px-6 py-3.5 font-semibold text-white">
+										Повторить сохранение
+									</button>
+									<Link href="/learn" className="text-sm font-medium text-emerald-deep underline">
+										К карте уроков
+									</Link>
+								</>
+							)}
+						</div>
+					)}
+					{result && <div className="flex w-full flex-col gap-2 pt-1">
+						{result.nextLessonId && (
 							<button
-								onClick={() => router.push(`/lesson/${nextLessonId}`)}
+								onClick={() => router.push(`/lesson/${result.nextLessonId}`)}
 								className="tap btn-primary w-full rounded-2xl bg-emerald-deep px-6 py-3.5 font-semibold text-white"
 							>
 								Следующий урок
@@ -228,7 +245,7 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 						>
 							К карте уроков
 						</Link>
-					</div>
+					</div>}
 				</div>
 			</main>
 		)

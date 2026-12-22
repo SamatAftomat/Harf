@@ -21,6 +21,11 @@ export type PairExercise = {
 
 export type Exercise = ChoiceExercise | SentenceExercise | PairExercise
 
+export type PairDefinition = { leftId: string; rightId: string; ar: string; ru: string }
+export type AnswerExercise = (ChoiceExercise | SentenceExercise) & { answer: string }
+// Для учебных упражнений доступны решения для мгновенного отклика.
+export type PracticeExercise = AnswerExercise | (PairExercise & { pairs: PairDefinition[] })
+
 export type AnswerFeedback = {
 	type: 'answer'
 	complete: true
@@ -30,6 +35,8 @@ export type AnswerFeedback = {
 }
 
 export type PairMove = { leftId: string; rightId: string }
+export type ExerciseResponse = string | string[] | PairMove
+export type SubmittedResponse = { exerciseId: string; response: ExerciseResponse }
 
 export type PairFeedback = {
 	type: 'pairs'
@@ -52,4 +59,5 @@ export type LessonResult = {
 	xp: number
 	gems: number
 	completedLessons: number[]
+	nextLessonId?: number | null
 }
