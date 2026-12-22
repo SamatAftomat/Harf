@@ -13,7 +13,9 @@ export const words = sqliteTable('words', {
 	level: text('level').notNull(),
 	topic: text('topic').notNull(),
 	pos: text('pos').notNull(),
-	source: text('source').notNull()
+	source: text('source').notNull(),
+	// Номер урока, в котором слово впервые изучается.
+	introducedAt: integer('introduced_at')
 })
 
 export const sentences = sqliteTable('sentences', {
@@ -32,7 +34,7 @@ export const lessons = sqliteTable('lessons', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	level: text('level').notNull(),
 	orderNum: integer('order_num').notNull(),
-	type: text('type').notNull(), // 'new' | 'review'
+	type: text('type').notNull(), // 'new' | 'review' | 'pairs' | 'master'
 	title: text('title').notNull(),
 	topic: text('topic').notNull()
 })
@@ -42,7 +44,9 @@ export const lessonItems = sqliteTable('lesson_items', {
 	lessonId: integer('lesson_id').notNull(),
 	wordId: integer('word_id'),
 	sentenceId: integer('sentence_id'),
-	exerciseType: text('exercise_type').notNull()
+	exerciseType: text('exercise_type').notNull(),
+	// Строки одного раунда пар имеют общий номер упражнения.
+	orderInLesson: integer('order_in_lesson')
 })
 
 export const userProgress = sqliteTable('user_progress', {

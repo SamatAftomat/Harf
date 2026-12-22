@@ -52,7 +52,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 1
+    "lesson": 2
   },
   {
     "ar": "مَسَاءُ النُّورِ",
@@ -63,7 +63,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 1
+    "lesson": 2
   },
   {
     "ar": "كَيْفَ حَالُكَ؟",
@@ -96,7 +96,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 2
+    "lesson": 3
   },
   {
     "ar": "أَنَا بِخَيْرٍ",
@@ -118,7 +118,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 2
+    "lesson": 3
   },
   {
     "ar": "وَأَنْتِ؟",
@@ -129,7 +129,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 2
+    "lesson": 3
   },
   {
     "ar": "مَا اسْمُكَ؟",
@@ -140,7 +140,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 3
+    "lesson": 4
   },
   {
     "ar": "مَا اسْمُكِ؟",
@@ -151,7 +151,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 3
+    "lesson": 4
   },
   {
     "ar": "اسْمِي",
@@ -162,7 +162,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 3
+    "lesson": 4
   },
   {
     "ar": "تَشَرَّفْنَا",
@@ -173,7 +173,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 3
+    "lesson": 4
   },
   {
     "ar": "أَهْلًا وَسَهْلًا",
@@ -195,7 +195,7 @@
     "topic": "greetings",
     "pos": "phrase",
     "source": "manual",
-    "lesson": 3
+    "lesson": 1
   },
   {
     "ar": "شُكْرًا",

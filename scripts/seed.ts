@@ -1,370 +1,198 @@
-import { db } from '../src/db'
-import {
-	words,
-	sentences,
-	lessons,
-	lessonItems,
-	userProgress,
-	userStats
-} from '../src/db/schema'
-import { eq } from 'drizzle-orm'
-import wordsData from '../content/words-a1.json'
-import sentencesData from '../content/sentences-a1.json'
-import helpersData from '../content/helpers-a1.json'
-import namesData from '../content/names.json'
+import type { db } from '../src/db'
+import { words, sentences, lessons, lessonItems, userProgress, userStats } from '../src/db/schema'
+import { eq, max, sql } from 'drizzle-orm'
+import { ensureCurriculumSchema } from '../src/db/curriculum-schema'
+import { buildContentPlan, validateLessonPlan, type ContentPlan } from './build-lesson-items'
 
-// Наполнение уроков из JSON-контента.
-// 5 тем (знакомство, вежливость, числа, семья, дом) → короткие уроки,
-// остальные уроки до 80 — заглушки «Скоро» (без упражнений).
-// Повторение идёт по расписанию с растущими интервалами уроков.
+type Database = typeof db
+type LessonRow = typeof lessons.$inferSelect
+type ItemRow = typeof lessonItems.$inferSelect
+type WordRow = typeof words.$inferSelect
 
-const TOPICS: { slug: string; titles: string[] }[] = [
-	{
-		slug: 'greetings',
-		titles: ['Знакомство · 1', 'Знакомство · 2', 'Знакомство · 3']
-	},
-	{
-		slug: 'polite',
-		titles: ['Вежливость · 1', 'Вежливость · 2', 'Вежливость · 3', 'Вежливость · 4']
-	},
-	{
-		slug: 'numbers',
-		titles: ['Числа · 1', 'Числа · 2', 'Числа · 3', 'Числа · 4']
-	},
-	{
-		slug: 'family',
-		titles: ['Семья · 1', 'Семья · 2', 'Семья · 3', 'Семья · 4']
-	},
-	{
-		slug: 'home',
-		titles: ['Дом · 1', 'Дом · 2', 'Дом · 3', 'Дом · 4']
+function chunk<T>(values: T[], size = 40): T[][] {
+	const result: T[][] = []
+	for (let index = 0; index < values.length; index += size) result.push(values.slice(index, index + size))
+	return result
+}
+
+// Урок определяется темой, типом и порядковым номером внутри этого типа.
+function lessonKeys(rows: LessonRow[]) {
+	const counters = new Map<string, number>()
+	const keyById = new Map<number, string>()
+	for (const lesson of [...rows].sort((a, b) => a.orderNum - b.orderNum)) {
+		const group = `${lesson.topic}:${lesson.type}`
+		const number = (counters.get(group) ?? 0) + 1
+		counters.set(group, number)
+		keyById.set(lesson.id, `${group}:${number}`)
 	}
-]
-
-const TOTAL_LESSONS = 80
-const TOPIC_ORDER = new Map(TOPICS.map((topic, index) => [topic.slug, index]))
-const REVIEW_OFFSETS = [1, 3, 6, 10, 15]
-const MAX_SCHEDULED_REVIEWS = 5
-
-// Делим массив на k частей (первые части чуть крупнее не нужны —
-// делим равномерно, остаток в последние части).
-function chunk<T>(arr: T[], size: number): T[][] {
-	const res: T[][] = []
-	for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size))
-	return res
+	return keyById
 }
 
-type PlannedExerciseItem = {
-	row: typeof lessonItems.$inferInsert
-	targetId: number
-	isReview: boolean
-}
-
-function orderExerciseItems(targets: PlannedExerciseItem[], reviews: PlannedExerciseItem[]) {
-	const ordered: PlannedExerciseItem[] = []
-	const search = (remainingTargets: PlannedExerciseItem[], remainingReviews: PlannedExerciseItem[]): boolean => {
-		if (remainingTargets.length === 0 && remainingReviews.length === 0) return true
-		const previous = ordered.at(-1)
-		const candidates = [...remainingTargets, ...remainingReviews]
-		for (const candidate of candidates) {
-			if (previous && previous.row.exerciseType === candidate.row.exerciseType) continue
-			if (previous?.isReview && candidate.isReview) continue
-			if (previous?.targetId === candidate.targetId) continue
-			ordered.push(candidate)
-			const nextTargets = remainingTargets.filter(item => item !== candidate)
-			const nextReviews = remainingReviews.filter(item => item !== candidate)
-			if (search(nextTargets, nextReviews)) return true
-			ordered.pop()
+function oldIntroductions(rows: LessonRow[], items: ItemRow[], dictionary: WordRow[]) {
+	const result = new Map<number, string[]>()
+	const wordById = new Map(dictionary.map(word => [word.id, word]))
+	const seen = new Set<number>()
+	for (const lesson of [...rows].sort((a, b) => a.orderNum - b.orderNum)) {
+		if (lesson.type !== 'new') continue
+		const planned = items.filter(item => item.lessonId === lesson.id && item.wordId !== null)
+		const introduced: string[] = []
+		for (const id of new Set(planned.map(item => item.wordId!))) {
+			const word = wordById.get(id)
+			if (!word) continue
+			if (word.introducedAt !== null ? word.introducedAt === lesson.orderNum : !seen.has(id)) introduced.push(word.ar)
+			seen.add(id)
 		}
-		return false
+		result.set(lesson.id, introduced)
 	}
-	if (targets.length === 0) return reviews.map(item => item.row)
-	const firstTarget = targets[0]
-	ordered.push(firstTarget)
-	const possible = search(targets.slice(1), reviews)
-	return possible ? ordered.map(item => item.row) : [...targets, ...reviews].map(item => item.row)
+	return result
 }
 
-function normalizeToken(value: string) {
-	return value
-		.normalize('NFD')
-		.replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-		.replace(/[؟،,.!?]/g, '')
-		.trim()
-}
+export async function seedContent(database: Database, plan: ContentPlan = buildContentPlan()) {
+	const errors = validateLessonPlan(plan)
+	if (errors.length) throw new Error(errors.join('\n'))
+	await ensureCurriculumSchema(database)
 
-function sentenceUsesKnownTokens(sentence: { blocks: string | string[] }, knownTokens: Set<string>) {
-	const blocks = typeof sentence.blocks === 'string' ? (JSON.parse(sentence.blocks) as string[]) : sentence.blocks
-	return blocks.every(block =>
-		block.split(/\s+/).every(token => knownTokens.has(normalizeToken(token)))
-	)
+	// Полностью готовим новую программу в одной транзакции.
+	// При ошибке изменения содержимого и прогресса откатываются вместе.
+	return database.transaction(async tx => {
+		const oldStats = await tx.select().from(userStats)
+		const oldProgress = await tx.select().from(userProgress)
+		const oldLessons = await tx.select().from(lessons)
+		const oldItems = await tx.select().from(lessonItems)
+		const oldWords = await tx.select().from(words)
+		const [sentenceMax] = await tx.select({ value: max(sentences.id) }).from(sentences)
+		const sentenceOffset = sentenceMax.value ?? 0
+		const oldKeys = lessonKeys(oldLessons)
+		const oldIntroduced = oldIntroductions(oldLessons, oldItems, oldWords)
+		const oldWordByAr = new Map(oldWords.map(word => [word.ar, word]))
+		const oldWordById = new Map(oldWords.map(word => [word.id, word]))
+
+		// Сохраняем идентификаторы уже существующих слов и их пользовательский прогресс.
+		const wordIds = new Map<number, number>()
+		const wordByAr = new Map(plan.words.map(word => [word.ar, word]))
+		const values = plan.words.map(word => ({
+			id: oldWordByAr.get(word.ar)?.id,
+			ar: word.ar, arPlain: word.ar_plain, ru: word.ru, tr: word.transcription ?? null,
+			level: word.level, topic: word.topic, pos: word.pos, source: word.source,
+			introducedAt: word.introducedAt
+		}))
+		for (const batch of chunk(values)) {
+			const inserted = await tx.insert(words).values(batch).onConflictDoUpdate({
+				target: words.id,
+				set: {
+					arPlain: sql`excluded.ar_plain`, ru: sql`excluded.ru`, tr: sql`excluded.tr`,
+					level: sql`excluded.level`, topic: sql`excluded.topic`, pos: sql`excluded.pos`,
+					source: sql`excluded.source`, introducedAt: sql`excluded.introduced_at`
+				}
+			}).returning({ id: words.id, ar: words.ar })
+			for (const word of inserted) wordIds.set(wordByAr.get(word.ar)!.id, word.id)
+		}
+		const activeIds = new Set(wordIds.values())
+		for (const oldWord of oldWords) {
+			if (!activeIds.has(oldWord.id) && oldWord.introducedAt !== null) {
+				await tx.update(words).set({ introducedAt: null }).where(eq(words.id, oldWord.id))
+			}
+		}
+
+		await tx.delete(lessonItems)
+		await tx.delete(lessons)
+		await tx.delete(sentences)
+
+		for (const batch of chunk(plan.sentences)) {
+			await tx.insert(sentences).values(batch.map(sentence => ({
+				id: sentenceOffset + sentence.id, level: sentence.level, topic: sentence.topic,
+				arWithGap: sentence.arWithGap, ru: sentence.ru, tr: sentence.tr ?? null,
+				answer: sentence.answer, blocks: JSON.stringify(sentence.blocks)
+			})))
+		}
+		const insertedLessons = await tx.insert(lessons).values(plan.lessons.map(lesson => ({
+			level: 'A1', orderNum: lesson.orderNum, topic: lesson.topic, type: lesson.type, title: lesson.title
+		}))).returning()
+		const lessonByOrder = new Map(insertedLessons.map(lesson => [lesson.orderNum, lesson]))
+		const rows = plan.lessons.flatMap(lesson => lesson.exercises.flatMap(exercise => exercise.wordIds.map(wordId => ({
+			lessonId: lessonByOrder.get(lesson.orderNum)!.id,
+			wordId: wordIds.get(wordId)!,
+			sentenceId: exercise.sentenceId === undefined ? null : sentenceOffset + exercise.sentenceId,
+			exerciseType: exercise.type, orderInLesson: exercise.orderInLesson
+		}))))
+		for (const batch of chunk(rows)) await tx.insert(lessonItems).values(batch)
+
+		const newKeys = lessonKeys(insertedLessons)
+		const oldOrderToNewOrder = new Map<number, number>()
+		const lessonByKey = new Map(insertedLessons.map(lesson => [newKeys.get(lesson.id), lesson]))
+		for (const oldLesson of oldLessons) {
+			const mapped = lessonByKey.get(oldKeys.get(oldLesson.id))
+			if (mapped) oldOrderToNewOrder.set(oldLesson.orderNum, mapped.orderNum)
+		}
+
+		// Старый номер урока больше не равен новому. Засчитываем новый урок
+		// только когда все его новые слова уже изучались в завершённых уроках.
+		const statsUpdates = oldStats.map(stats => {
+			const completedIds = new Set(JSON.parse(stats.completedLessons) as number[])
+			const learnedWords = new Set([...completedIds].flatMap(id => oldIntroduced.get(id) ?? []))
+			const completedKeys = new Set([...completedIds].map(id => oldKeys.get(id)).filter(Boolean))
+			const completed = insertedLessons.filter(lesson => {
+				if (lesson.type === 'new') {
+					const targets = plan.words.filter(word => word.introducedAt === lesson.orderNum)
+					return targets.length > 0 && targets.every(word => learnedWords.has(word.ar))
+				}
+				// При повторной сборке той же программы сохраняем завершённые закрепления.
+				return completedKeys.has(newKeys.get(lesson.id)) &&
+					plan.words.filter(word => word.topic === lesson.topic).every(word => learnedWords.has(word.ar))
+			}).map(lesson => lesson.id)
+			const startLesson = oldOrderToNewOrder.get(stats.startLesson) ?? 1
+			return { ...stats, completedLessons: JSON.stringify(completed), startLesson }
+		})
+		for (const batch of chunk(statsUpdates)) {
+			await tx.insert(userStats).values(batch).onConflictDoUpdate({
+				target: userStats.id,
+				set: { completedLessons: sql`excluded.completed_lessons`, startLesson: sql`excluded.start_lesson` }
+			})
+		}
+
+		// Переносим интервалы повторений относительно нового порядка уроков.
+		// Сами оценки, ошибки, XP, гемы и серии остаются в существующих записях.
+		const progressUpdates = oldProgress.flatMap(progress => {
+			const oldWord = oldWordById.get(progress.wordId)
+			const word = oldWord && wordByAr.get(oldWord.ar)
+			if (!word) return []
+			const previous = progress.lastSeenLessonOrder
+			const due = progress.dueLessonOrder
+			const lastSeenLessonOrder = previous === null ? null : Math.max(word.introducedAt, oldOrderToNewOrder.get(previous) ?? previous)
+			const dueLessonOrder = due === null ? null : lastSeenLessonOrder !== null && previous !== null
+				? lastSeenLessonOrder + Math.max(1, due - previous)
+				: Math.max(word.introducedAt + 1, oldOrderToNewOrder.get(due) ?? due)
+			const wordId = wordIds.get(word.id)!
+			return wordId !== progress.wordId || lastSeenLessonOrder !== previous || dueLessonOrder !== due
+				? [{ ...progress, wordId, lastSeenLessonOrder, dueLessonOrder }] : []
+		})
+		for (const batch of chunk(progressUpdates)) {
+			await tx.insert(userProgress).values(batch).onConflictDoUpdate({
+				target: userProgress.id,
+				set: { wordId: sql`excluded.word_id`, lastSeenLessonOrder: sql`excluded.last_seen_lesson_order`, dueLessonOrder: sql`excluded.due_lesson_order` }
+			})
+		}
+		return { words: plan.words.length, sentences: plan.sentences.length, lessons: plan.lessons.length }
+	})
 }
 
 async function main() {
-	console.log('Снапшот старого прогресса...')
-	const oldStats = await db.select().from(userStats)
-	const oldProgress = await db.select().from(userProgress)
-	const oldLessons = await db.select().from(lessons)
-	const oldIdToOrder = new Map(oldLessons.map(l => [l.id, l.orderNum]))
-	const oldWords = await db.select().from(words)
-	const oldIdToAr = new Map(oldWords.map(w => [w.id, w.ar]))
-
-	console.log('Чищу таблицы контента...')
-	await db.delete(lessonItems)
-	await db.delete(lessons)
-	await db.delete(sentences)
-	await db.delete(words)
-
-	console.log('Вставляю слова...')
-	const insertedWords = []
-	for (const w of wordsData as any[]) {
-		const rows = await db
-			.insert(words)
-			.values({
-				ar: w.ar,
-				arPlain: w.ar_plain,
-				ru: w.ru,
-				tr: w.transcription ?? null,
-				level: w.level,
-				topic: w.topic,
-				pos: w.pos,
-				source: w.source
-			})
-			.returning()
-		insertedWords.push({ ...rows[0], lesson: (w as any).lesson })
+	const plan = buildContentPlan()
+	const errors = validateLessonPlan(plan)
+	if (errors.length) throw new Error(errors.join('\n'))
+	if (process.env.HARF_CONTENT_DRY_RUN === '1' || process.argv.includes('--dry-run')) {
+		console.log(`Проверочная сборка: ${plan.words.length} слов, ${plan.sentences.length} предложений, ${plan.lessons.length} уроков. База данных не требуется.`)
+		return
 	}
-
-	console.log('Вставляю предложения...')
-	const insertedSentences = []
-	for (const s of sentencesData as any[]) {
-		const rows = await db
-			.insert(sentences)
-			.values({
-				level: s.level,
-				topic: s.topic,
-				arWithGap: s.arWithGap,
-				ru: s.ru,
-				tr: s.tr ?? null,
-				answer: s.answer,
-				blocks: JSON.stringify(s.blocks)
-			})
-			.returning()
-		insertedSentences.push({ ...rows[0], lesson: (s as any).lesson, exercise: (s as any).exercise })
-	}
-
-	console.log('Собираю уроки...')
-	let orderNum = 1
-	let contentLessons = 0
-	const taughtTokens = new Set<string>()
-	for (const name of [...namesData.male, ...namesData.female]) {
-		for (const token of name.plain.split(/\s+/)) taughtTokens.add(normalizeToken(token))
-	}
-	const helperTokensByFirstTopic = new Map<number, string[]>()
-	const scheduledReviews = new Map<number, { id: number; dueOrder: number; topic: string }[]>()
-	for (const helper of helpersData as any[]) {
-		for (const token of helper.ar_plain.split(/\s+/).map(normalizeToken)) {
-			const firstTopic = Math.min(
-				...insertedSentences
-					.filter(sentence => {
-						const blocks = JSON.parse(sentence.blocks) as string[]
-						return blocks.some(block => normalizeToken(block) === token)
-					})
-					.map(sentence => TOPIC_ORDER.get(sentence.topic) ?? TOPICS.length)
-			)
-			if (Number.isFinite(firstTopic)) {
-				helperTokensByFirstTopic.set(firstTopic, [
-					...(helperTokensByFirstTopic.get(firstTopic) ?? []),
-					token
-				])
-			}
-		}
-	}
-
-	for (const topic of TOPICS) {
-		const topicWords = insertedWords.filter(w => w.topic === topic.slug)
-		const topicSentences = insertedSentences.filter(s => s.topic === topic.slug)
-		const lessonNumbers = [...new Set(topicWords.map(w => w.lesson).filter((n): n is number => typeof n === 'number'))].sort(
-			(a, b) => a - b
-		)
-		const wordChunks = lessonNumbers.length > 0
-			? lessonNumbers.map(n => topicWords.filter(w => w.lesson === n))
-			: chunk(topicWords, 6)
-		const lessonCount = wordChunks.length
-		const topicIndex = TOPIC_ORDER.get(topic.slug) ?? 0
-		for (const [firstTopic, tokens] of helperTokensByFirstTopic) {
-			if (firstTopic <= topicIndex) tokens.forEach(token => taughtTokens.add(token))
-		}
-
-		for (let li = 0; li < lessonCount; li++) {
-			const newWords = wordChunks[li] ?? []
-			const availableTokens = new Set(taughtTokens)
-			for (const w of newWords) {
-				for (const token of w.arPlain.split(/\s+/)) {
-					const normalized = normalizeToken(token)
-					availableTokens.add(normalized)
-					taughtTokens.add(normalized)
-				}
-			}
-			const lessonRows = await db
-				.insert(lessons)
-				.values({
-					level: 'A1',
-					orderNum,
-					type: 'new',
-				title: topic.titles[li] ?? `${topic.titles[topic.titles.length - 1]} · ${li + 1}`,
-					topic: topic.slug
-				})
-				.returning()
-			const lesson = lessonRows[0]
-			const currentLessonOrder = lesson.orderNum
-			orderNum++
-			contentLessons++
-
-			const targetItems: PlannedExerciseItem[] = []
-			const reviewItems: PlannedExerciseItem[] = []
-			const addWord = (wordId: number, type: string, isReview: boolean) => {
-				const planned: PlannedExerciseItem = { targetId: wordId, isReview, row: {
-					lessonId: lesson.id,
-					wordId,
-					sentenceId: null,
-					exerciseType: type
-				} }
-				;(isReview ? reviewItems : targetItems).push(planned)
-			}
-
-			// Плановые повторы: следующий урок, затем через 2, 3, 4 и 5 уроков.
-			// Повтор не становится карточкой: buildLesson отличает его от новых слов.
-			const dueReviews = (scheduledReviews.get(currentLessonOrder) ?? [])
-				.filter(entry => entry.topic === topic.slug)
-				.sort((a, b) => a.dueOrder - b.dueOrder)
-				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
-				.slice(0, MAX_SCHEDULED_REVIEWS)
-			const pairWordIds = newWords.map(w => w.id)
-			const usedSentences = new Set<number>()
-			for (const [index, w] of newWords.entries()) {
-				const tokens = new Set(w.arPlain.split(/\s+/).map(normalizeToken))
-				const targetExercise = index % 2 === 0 ? 'build_sentence' : 'fill_gap'
-				const sentence = topicSentences.find(s => {
-					if (s.lesson !== li + 1 || usedSentences.has(s.id)) return false
-					const blocks = typeof s.blocks === 'string' ? JSON.parse(s.blocks) as string[] : s.blocks
-					const containsWholeTarget = [...tokens].every(token =>
-						blocks.some(block => block.split(/\s+/).some(part => normalizeToken(part) === token))
-					)
-					if (!containsWholeTarget) return false
-					return s.exercise === targetExercise &&
-						(targetExercise === 'build_sentence' || normalizeToken(s.answer).split(/\s+/).some(token => tokens.has(token)))
-				})
-				if ((w.pos === 'phrase' || w.pos === 'verb') && w.ar.split(/\s+/).length > 1 && sentence) {
-					usedSentences.add(sentence.id)
-					targetItems.push({ targetId: w.id, isReview: false, row: {
-						lessonId: lesson.id,
-						wordId: w.id,
-						sentenceId: sentence.id,
-						exerciseType: sentence.exercise ?? (index % 2 === 0 ? 'build_sentence' : 'fill_gap')
-					} })
-				} else if ((w.pos === 'phrase' || w.pos === 'verb') && w.ar.split(/\s+/).length > 1) {
-					const phraseTokens = w.ar.split(/\s+/)
-					const gapToken = phraseTokens.at(-1)!
-					const gapAnswer = normalizeToken(gapToken)
-					const gapText = phraseTokens.slice(0, -1).join(' ') + (phraseTokens.length > 1 ? ' ' : '') + '___'
-					const [created] = await db.insert(sentences).values({
-						level: w.level,
-						topic: w.topic,
-						arWithGap: targetExercise === 'fill_gap' ? gapText : w.ar,
-						ru: w.ru,
-						tr: w.tr,
-						answer: targetExercise === 'fill_gap' ? gapAnswer : w.ar,
-						blocks: JSON.stringify(phraseTokens)
-					}).returning()
-					targetItems.push({
-						targetId: w.id,
-						isReview: false,
-						row: {
-							lessonId: lesson.id,
-							wordId: w.id,
-							sentenceId: created.id,
-							exerciseType: targetExercise
-						}
-					})
-				} else {
-					addWord(w.id, index % 2 === 0 ? 'translate' : 'choose_spelling', false)
-				}
-			}
-			for (const [index, review] of dueReviews.entries()) {
-				addWord(review.id, index % 2 === 0 ? 'translate' : 'choose_spelling', true)
-			}
-			const items = orderExerciseItems(targetItems, reviewItems)
-			for (const wordId of pairWordIds) items.push({
-				lessonId: lesson.id,
-				wordId,
-				sentenceId: null,
-				exerciseType: 'match_pairs'
-			})
-
-			// Регистрируем следующие интервалы для новых слов текущего урока.
-			for (const w of newWords) {
-				for (const offset of REVIEW_OFFSETS) {
-					const targetOrder = currentLessonOrder + offset
-					const entries = scheduledReviews.get(targetOrder) ?? []
-					entries.push({ id: w.id, dueOrder: targetOrder, topic: topic.slug })
-					scheduledReviews.set(targetOrder, entries)
-				}
-			}
-
-			if (items.length > 0) {
-				await db.insert(lessonItems).values(items)
-			}
-		}
-	}
-
-	// Уроки-заглушки: без упражнений, на карте показываются как «Скоро»
-	for (; orderNum <= TOTAL_LESSONS; orderNum++) {
-		await db.insert(lessons).values({
-			level: 'A1',
-			orderNum,
-			type: 'new',
-			title: `Урок ${orderNum}`,
-			topic: 'upcoming'
-		})
-	}
-
-	console.log('Восстанавливаю прогресс...')
-	const newLessons = await db.select().from(lessons)
-	const orderToNewId = new Map(newLessons.map(l => [l.orderNum, l.id]))
-	const arToNewId = new Map(insertedWords.map(w => [w.ar, w.id]))
-
-	// Пройденные уроки — по номеру, а не по старому id
-	for (const s of oldStats) {
-		const oldDone: number[] = JSON.parse(s.completedLessons)
-		const newDone = oldDone
-			.map(id => orderToNewId.get(oldIdToOrder.get(id) ?? -1))
-			.filter((id): id is number => !!id)
-		await db
-			.update(userStats)
-			.set({ completedLessons: JSON.stringify([...new Set(newDone)]) })
-			.where(eq(userStats.id, s.id))
-	}
-
-	// Прогресс слов — по арабскому написанию
-	for (const p of oldProgress) {
-		const ar = oldIdToAr.get(p.wordId)
-		const newWordId = ar ? arToNewId.get(ar) : undefined
-		if (newWordId) {
-			await db
-				.update(userProgress)
-				.set({ wordId: newWordId })
-				.where(eq(userProgress.id, p.id))
-		}
-	}
-
-	console.log(
-		`Готово. ${insertedWords.length} слов, ${insertedSentences.length} предложений, ${contentLessons} уроков с контентом, ${TOTAL_LESSONS} уроков всего.`
-	)
+	const { db } = await import('../src/db')
+	const result = await seedContent(db, plan)
+	console.log(`Готово: ${result.words} слов, ${result.sentences} предложений, ${result.lessons} уроков. Прогресс перенесён.`)
 }
 
-main()
-	.then(() => process.exit(0))
-	.catch(e => {
-		console.error(e)
-		process.exit(1)
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('/scripts/seed.ts') || process.argv[1] === 'scripts/seed.ts') {
+	main().catch(error => {
+		console.error('Пересборка не завершена.', error instanceof Error ? error.name : '')
+		process.exitCode = 1
 	})
+}
+

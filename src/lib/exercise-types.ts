@@ -1,3 +1,5 @@
+export type LessonType = 'new' | 'review' | 'pairs' | 'master'
+
 export type ChoiceExercise =
 	| { id: string; type: 'translate'; wordId: number; promptAr: string; options: string[] }
 	| { id: string; type: 'choose_spelling'; wordId: number; promptRu: string; options: string[] }

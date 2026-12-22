@@ -10,11 +10,11 @@ import FillGapExercise from '@/components/exercises/FillGapExercise'
 import MatchPairsExercise from '@/components/exercises/MatchPairsExercise'
 import ChooseSpellingExercise from '@/components/exercises/ChooseSpellingExercise'
 import BuildSentenceExercise from '@/components/exercises/BuildSentenceExercise'
-import { checkAnswer, checkPair } from '@/lib/exercise-feedback'
-import type { PracticeExercise, ExerciseResponse, FeedbackMap, LessonResult, PairMove, SubmittedResponse } from '@/lib/exercise-types'
+import { checkAnswer, checkPair, summarizeFeedback } from '@/lib/exercise-feedback'
+import type { PracticeExercise, ExerciseResponse, FeedbackMap, LessonResult, LessonType, PairMove, SubmittedResponse } from '@/lib/exercise-types'
 
 
-type Lesson = { id: number; title: string; orderNum: number }
+type Lesson = { id: number; title: string; orderNum: number; type: LessonType }
 type Card = { wordId: number; ar: string; arPlain: string; ru: string; tr?: string }
 
 export default function LessonPage() {
@@ -81,9 +81,10 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 	const correctAnswerForBanner = currentFeedback?.correctAnswer ?? ''
 	const submitted = currentFeedback?.type === 'answer' ? currentFeedback.submitted : undefined
 	const selected = typeof submitted === 'string' ? submitted : draft
-	const correctCount = Object.values(feedback).filter(answer => answer.complete && answer.correct).length
-	const answeredCount = Object.values(feedback).filter(answer => answer.complete).length
-	const progress = exercises.length > 0 ? answeredCount / exercises.length * 100 : 0
+	const score = summarizeFeedback(exercises, feedback, lesson?.type === 'pairs')
+	const correctCount = score.correctCount
+	const answeredCount = score.completedExercises
+	const progress = score.total > 0 ? score.answered / score.total * 100 : 0
 
 	function submitResponse(response: ExerciseResponse) {
 		if (!current || pending.current || !attemptId) return
@@ -207,7 +208,7 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 						</div>
 					</div>}
 					<p className="text-muted">
-						Верно {result?.correctCount ?? correctCount} из {result?.total ?? exercises.length}
+						Верно {result?.correctCount ?? correctCount} из {result?.total ?? score.total}
 					</p>
 					{!result && (
 						<div className="flex w-full flex-col gap-3" aria-live="polite">
@@ -291,7 +292,7 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 							/>
 						</div>
 						<span className="shrink-0 text-xs font-semibold text-muted">
-							Верно {correctCount}/{exercises.length}
+							Верно {correctCount}/{score.total}
 						</span>
 					</div>
 				</div>

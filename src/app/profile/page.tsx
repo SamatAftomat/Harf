@@ -9,6 +9,7 @@ type Stats = {
   xp: number;
   gems: number;
   freezeCount: number;
+  totalLessons: number;
   completedLessons: number[];
 };
 
@@ -82,7 +83,7 @@ export default function Profile() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted">
-          Пройдено уроков: {stats.completedLessons.length} из 10
+          Пройдено уроков: {stats.completedLessons.length} из {stats.totalLessons}
         </p>
 
         <button

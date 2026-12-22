@@ -1,0 +1,7 @@
+{
+  "greetings": [],
+  "polite": ["greetings"],
+  "numbers": ["greetings", "polite"],
+  "family": ["greetings", "numbers"],
+  "home": ["family", "numbers", "polite"]
+}

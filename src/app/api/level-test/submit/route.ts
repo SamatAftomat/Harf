@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
 import { words } from '@/db/schema'
+import { ensureCurriculumSchema } from '@/db/curriculum-schema'
 import { buildOptions, shuffle, type StoredExercise } from '@/lib/exercises'
 import { AttemptError, createAttempt, finishPlacementAttempt, readAttemptKey, submitAttemptAnswer, validDeviceId } from '@/lib/learning-attempts'
 
@@ -8,7 +9,10 @@ import { AttemptError, createAttempt, finishPlacementAttempt, readAttemptKey, su
 export async function GET(req: NextRequest) {
 	const deviceId = req.nextUrl.searchParams.get('deviceId')
 	if (!validDeviceId(deviceId)) return NextResponse.json({ error: 'deviceId required' }, { status: 400 })
-	const allWords = await db.select().from(words)
+	await ensureCurriculumSchema(db)
+	const dictionary = await db.select().from(words)
+	const active = dictionary.filter(word => word.introducedAt !== null)
+	const allWords = active.length ? active : dictionary
 	const byTopic = new Map<string, typeof allWords>()
 	for (const word of allWords) {
 		const group = byTopic.get(word.topic) ?? []

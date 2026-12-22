@@ -4,7 +4,7 @@ import { db } from '@/db'
 import { learningAttempts, lessonItems, lessons, userStats } from '@/db/schema'
 import { publicExercise, type StoredExercise } from '@/lib/exercises'
 import type { FeedbackMap, LessonResult } from '@/lib/exercise-types'
-import { AttemptError, checkAnswer, checkPair } from '@/lib/exercise-feedback'
+import { AttemptError, checkAnswer, checkPair, summarizeFeedback } from '@/lib/exercise-feedback'
 import { computeStreak, getOrCreateStats, today, updateStrengths, type DbTransaction } from '@/lib/session'
 
 export { AttemptError }
@@ -127,11 +127,12 @@ function recordLessonResponses(exercises: StoredExercise[], feedback: FeedbackMa
 	}
 }
 
-function countResults(exercises: StoredExercise[], feedback: FeedbackMap) {
+function countResults(exercises: StoredExercise[], feedback: FeedbackMap, countPairs = false) {
 	if (exercises.some(exercise => !feedback[exercise.id]?.complete)) {
 		throw new AttemptError('complete all exercises first', 409)
 	}
-	return { total: exercises.length, correctCount: exercises.filter(exercise => feedback[exercise.id].correct).length }
+	const { total, correctCount } = summarizeFeedback(exercises, feedback, countPairs)
+	return { total, correctCount }
 }
 
 // Начисления и прогресс фиксируются в одной транзакции. Повторный запрос
@@ -145,7 +146,7 @@ export async function finishLessonAttempt(key: AttemptKey, responses?: unknown):
 		const [lesson] = await tx.select().from(lessons).where(eq(lessons.id, attempt.lessonId)).limit(1)
 		if (!lesson || lesson.orderNum !== attempt.lessonOrder) throw new AttemptError('lesson changed, restart it', 409)
 		recordLessonResponses(exercises, feedback, responses)
-		const { correctCount, total } = countResults(exercises, feedback)
+		const { correctCount, total } = countResults(exercises, feedback, lesson.type === 'pairs')
 
 		// За один урок слово получает одну оценку. Ошибка в любом задании
 		// переводит его на ближайшее повторение, даже если позже был верный ответ.
@@ -192,9 +193,12 @@ export async function finishPlacementAttempt(key: AttemptKey) {
 		if (attempt.result) return JSON.parse(attempt.result) as { startLesson: number }
 		const { correctCount, total } = countResults(exercises, feedback)
 		const ratio = correctCount / total
-		const startLesson = ratio >= 0.9 ? 5 : ratio >= 0.7 ? 4 : ratio >= 0.5 ? 3 : 1
 		const stats = await getOrCreateStats(key.deviceId, tx)
-		const allLessons = await tx.select().from(lessons)
+		const allLessons = await tx.selectDistinct({ id: lessons.id, orderNum: lessons.orderNum, type: lessons.type }).from(lessons)
+			.innerJoin(lessonItems, eq(lessonItems.lessonId, lessons.id)).orderBy(asc(lessons.orderNum))
+		const introductory = allLessons.filter(lesson => lesson.type === 'new')
+		const slot = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0
+		const startLesson = introductory[Math.min(slot, introductory.length - 1)]?.orderNum ?? 1
 		const completedBefore = allLessons.filter(lesson => lesson.orderNum < startLesson).map(lesson => lesson.id)
 		const completed = [...new Set([...(JSON.parse(stats.completedLessons) as number[]), ...completedBefore])]
 		await tx.update(userStats).set({ startLesson, completedLessons: JSON.stringify(completed) }).where(eq(userStats.id, stats.id))

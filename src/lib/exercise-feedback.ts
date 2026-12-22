@@ -1,4 +1,4 @@
-import type { AnswerExercise, AnswerFeedback, ExerciseFeedback, PairDefinition, PairFeedback } from '@/lib/exercise-types'
+import type { AnswerExercise, AnswerFeedback, ExerciseFeedback, FeedbackMap, PairDefinition, PairFeedback } from '@/lib/exercise-types'
 
 export class AttemptError extends Error {
 	constructor(message: string, public readonly status = 400) {
@@ -60,4 +60,34 @@ export function checkPair(
 		correct: complete && state.wrongLeftIds.length === 0,
 		correctAnswer: complete ? exercise.pairs.map(pair => `${pair.ar} — ${pair.ru}`).join(' • ') : undefined
 	}
+}
+
+// Для отдельного урока на пары считаем каждое слово, а не целый раунд.
+export function summarizeFeedback(
+	exercises: { id: string; type: string; pairs?: PairDefinition[] }[],
+	feedback: FeedbackMap,
+	countPairs = false
+) {
+	let total = 0
+	let correctCount = 0
+	let completedExercises = 0
+	let answered = 0
+	for (const exercise of exercises) {
+		const result = feedback[exercise.id]
+		if (result?.complete) completedExercises++
+		if (countPairs && exercise.type === 'match_pairs' && exercise.pairs) {
+			total += exercise.pairs.length
+			if (result?.type === 'pairs') {
+				answered += result.matched.length
+				correctCount += result.matched.filter(move => !result.wrongLeftIds.includes(move.leftId)).length
+			}
+		} else {
+			total++
+			if (result?.complete) {
+				answered++
+				if (result.correct) correctCount++
+			}
+		}
+	}
+	return { total, correctCount, completedExercises, answered }
 }

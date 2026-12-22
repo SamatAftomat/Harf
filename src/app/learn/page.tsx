@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getDeviceId } from '@/lib/client'
+import type { LessonType } from '@/lib/exercise-types'
 
 type Lesson = {
 	id: number
 	level: string
 	orderNum: number
-	type: 'new' | 'review'
+	type: LessonType
 	title: string
 	topic: string
 	hasContent: boolean
@@ -48,10 +49,8 @@ export default function LearnMap() {
 	// Текущий урок — первый непройденный с контентом; заглушки «Скоро»
 	// в цепочке не участвуют.
 	const contentLessons = lessons.filter(l => l.hasContent)
-	const currentLesson =
-		lessons.find(l => l.hasContent && !stats.completedLessons.includes(l.id)) ??
-		lessons[0]
-	const doneCount = stats.completedLessons.length
+	const currentLesson = contentLessons.find(l => !stats.completedLessons.includes(l.id))
+	const doneCount = contentLessons.filter(l => stats.completedLessons.includes(l.id)).length
 	const fill = contentLessons.length > 0 ? doneCount / contentLessons.length : 0
 
 	return (
@@ -118,11 +117,10 @@ export default function LearnMap() {
 												: 'bg-card text-emerald-deep'
 								].join(' ')}
 							>
-								{done ? '✓' : l.hasContent ? l.orderNum : '🔒'}
+								{done ? '✓' : l.hasContent ? (l.type === 'review' ? '↻' : l.type === 'pairs' ? '⛓' : l.type === 'master' ? '★' : l.orderNum) : '🔒'}
 							</Link>
 							<span className="mt-1 max-w-[120px] text-center text-xs text-muted">
 								{l.hasContent ? l.title : 'Скоро'}
-								{l.hasContent && l.type === 'review' && ' ↻'}
 							</span>
 						</div>
 					)

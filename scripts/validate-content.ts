@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildContentPlan, validateLessonPlan, TOPICS, type ContentPlan } from './build-lesson-items'
 
 type Word = {
 	ar: string
@@ -118,31 +119,13 @@ for (const [topic, count] of wordsByTopic) {
 	if (count < 1) errors.push(`Тема ${topic}: нет слов`)
 }
 
-// Первые три темы собираются вручную: в каждом уроке 6–8 слов,
-// слово не повторяется между уроками. Знакомство короче: 3 урока.
-const expectedLessons = new Map([
-	['greetings', 3],
-	['polite', 4],
-	['numbers', 4]
-])
-for (const topic of expectedLessons.keys()) {
-	const topicWords = words.filter(word => word.topic === topic)
-	const byLesson = new Map<number, Word[]>()
-	for (const word of topicWords) {
-		if (!word.lesson) {
-			errors.push(`Тема ${topic}: у слова «${word.ar}» не указан номер урока`)
-			continue
-		}
-		byLesson.set(word.lesson, [...(byLesson.get(word.lesson) ?? []), word])
-	}
-	const lessonCount = expectedLessons.get(topic) ?? 4
-	for (let lesson = 1; lesson <= lessonCount; lesson++) {
-		const count = byLesson.get(lesson)?.length ?? 0
-		if (count < 6 || count > 8) {
-			errors.push(`Тема ${topic}, урок ${lesson}: ожидалось 6–8 слов, сейчас ${count}`)
-		}
-	}
-	if (byLesson.size !== lessonCount) errors.push(`Тема ${topic}: ожидалось ${lessonCount} урока, сейчас ${byLesson.size}`)
+// Валидируем тот же план, который записывается в базу при сборке.
+let plan: ContentPlan | undefined
+try {
+	plan = buildContentPlan()
+	errors.push(...validateLessonPlan(plan))
+} catch (error) {
+	errors.push(error instanceof Error ? error.message : String(error))
 }
 
 if (errors.length) {
@@ -153,4 +136,13 @@ if (errors.length) {
 	console.log(
 		`Контент в порядке: ${words.length} слов, ${helpers.length} вспомогательных записей, ${sentences.length} предложений, ${names.male.length + names.female.length} имён; все токены предложений найдены.`
 	)
+	if (plan) {
+		for (const topic of TOPICS) {
+			const lessons = plan.lessons.filter(lesson => lesson.topic === topic.slug)
+			const newCounts = lessons.filter(lesson => lesson.type === 'new').map(lesson => plan!.words.filter(word => word.introducedAt === lesson.orderNum).length)
+			const sizes = lessons.map(lesson => `${lesson.type}:${lesson.exercises.length}`).join(', ')
+			console.log(`${topic.title}: ${newCounts.join('+')} новых слов; ${sizes}`)
+		}
+		console.log(`Проверены ${plan.lessons.length} уроков, все типы, порядок, состав пар и покрытие слов темы в закреплении и мастер-тесте.`)
+	}
 }
