@@ -1,108 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
-import { words, userStats, lessons } from '@/db/schema'
-import { eq, asc } from 'drizzle-orm'
-import { getOrCreateStats } from '@/lib/session'
+import { words } from '@/db/schema'
+import { buildOptions, shuffle, type StoredExercise } from '@/lib/exercises'
+import { AttemptError, createAttempt, finishPlacementAttempt, readAttemptKey, submitAttemptAnswer, validDeviceId } from '@/lib/learning-attempts'
 
-// Перемешать массив (Fisher–Yates)
-function shuffle<T>(arr: T[]): T[] {
-	const a = [...arr]
-	for (let i = a.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1))
-		;[a[i], a[j]] = [a[j], a[i]]
-	}
-	return a
-}
-
-// Тест уровня: 8 вопросов из РАЗНЫХ тем, определяет стартовый урок.
-export async function GET() {
+// Тест уровня: до восьми вопросов из разных тем, определяющих стартовый урок.
+export async function GET(req: NextRequest) {
+	const deviceId = req.nextUrl.searchParams.get('deviceId')
+	if (!validDeviceId(deviceId)) return NextResponse.json({ error: 'deviceId required' }, { status: 400 })
 	const allWords = await db.select().from(words)
-
-	// Группируем слова по темам
 	const byTopic = new Map<string, typeof allWords>()
-	for (const w of allWords) {
-		if (!byTopic.has(w.topic)) byTopic.set(w.topic, [])
-		byTopic.get(w.topic)!.push(w)
+	for (const word of allWords) {
+		const group = byTopic.get(word.topic) ?? []
+		group.push(word)
+		byTopic.set(word.topic, group)
 	}
 
-	// Берём по одному случайному слову из каждой темы (5 тем → 5 вопросов)
-	const onePerTopic: typeof allWords = []
-	for (const list of byTopic.values()) {
-		onePerTopic.push(shuffle(list)[0])
-	}
+	const picked = shuffle([...byTopic.values()].map(group => shuffle(group)[0])).slice(0, 8)
+	const questions: StoredExercise[] = picked.map(word => ({
+		id: `q-${word.id}`,
+		type: 'translate',
+		wordId: word.id,
+		promptAr: word.ar,
+		options: buildOptions(
+			word.ru,
+			byTopic.get(word.topic)!.map(item => item.ru),
+			4,
+			allWords.map(item => item.ru)
+		),
+		answer: word.ru
+	}))
 
-	// Перемешиваем и берём 8 вопросов; если тем меньше — сколько есть
-	const picked = shuffle(onePerTopic).slice(0, 8)
-
-	const questions = picked.map(w => {
-		// Дистракторы: переводы ДРУГИХ слов, желательно из той же темы,
-		// чтобы варианты были правдоподобными. Всегда 4 варианта всего.
-		const sameTopic = byTopic.get(w.topic)!.filter(x => x.id !== w.id)
-		const otherTopic = allWords.filter(
-			x => x.id !== w.id && x.topic !== w.topic
-		)
-
-		const distractors = shuffle([...shuffle(sameTopic), ...shuffle(otherTopic)])
-			.map(x => x.ru)
-			.filter(ru => ru !== w.ru)
-
-		// Уникальные дистракторы, максимум 3
-		const uniqueDistractors = [...new Set(distractors)].slice(0, 3)
-
-		return {
-			wordId: w.id,
-			ar: w.ar,
-			arPlain: w.arPlain,
-			options: shuffle([w.ru, ...uniqueDistractors]),
-			answer: w.ru
-		}
+	if (questions.length === 0) return NextResponse.json({ error: 'no questions' }, { status: 404 })
+	const attempt = await createAttempt(deviceId, questions)
+	return NextResponse.json({ attemptId: attempt.attemptId, questions: attempt.exercises }, {
+		headers: { 'Cache-Control': 'no-store' }
 	})
-
-	return NextResponse.json({ questions })
 }
 
 export async function POST(req: NextRequest) {
-	const body = await req.json()
-	const { deviceId, correct, total } = body as {
-		deviceId: string
-		correct: number
-		total?: number
+	const body = (await req.json().catch(() => null)) ?? {}
+	try {
+		const key = readAttemptKey(body, null)
+		if (body.action === 'answer') {
+			return NextResponse.json(await submitAttemptAnswer(key, body.exerciseId, body.response))
+		}
+		if (body.action === 'finish') return NextResponse.json(await finishPlacementAttempt(key))
+		return NextResponse.json({ error: 'invalid action' }, { status: 400 })
+	} catch (error) {
+		if (error instanceof AttemptError) return NextResponse.json({ error: error.message }, { status: error.status })
+		throw error
 	}
-
-	if (!deviceId) {
-		return NextResponse.json({ error: 'deviceId required' }, { status: 400 })
-	}
-
-	const qTotal = total && total > 0 ? total : 8
-	const ratio = correct / qTotal
-
-	// Логика стартового урока по доле верных ответов (0..1).
-	// Чем лучше результат — тем дальше стартуем (15 уроков с контентом).
-	let startLesson = 1
-	if (ratio >= 0.9) startLesson = 5
-	else if (ratio >= 0.7) startLesson = 4
-	else if (ratio >= 0.5) startLesson = 3
-	else startLesson = 1
-
-	const stats = await getOrCreateStats(deviceId)
-
-	// Уроки до стартового считаем пройденными — иначе путь начнётся
-	// с «дыркой» (старт с 3-го, а 1–2 висят незакрытыми).
-	const allLessons = await db
-		.select()
-		.from(lessons)
-		.orderBy(asc(lessons.orderNum))
-	const completedBefore = allLessons
-		.filter(l => l.orderNum < startLesson)
-		.map(l => l.id)
-
-	const prevCompleted: number[] = JSON.parse(stats.completedLessons)
-	const merged = [...new Set([...prevCompleted, ...completedBefore])]
-
-	await db
-		.update(userStats)
-		.set({ startLesson, completedLessons: JSON.stringify(merged) })
-		.where(eq(userStats.id, stats.id))
-
-	return NextResponse.json({ startLesson })
 }
+

@@ -70,3 +70,14 @@ export const userStats = sqliteTable('user_stats', {
 	startLesson: integer('start_lesson').notNull().default(1),
 	completedLessons: text('completed_lessons').notNull().default('[]') // JSON-массив id
 })
+
+export const learningAttempts = sqliteTable('learning_attempts', {
+	id: text('id').primaryKey(),
+	deviceId: text('device_id').notNull(),
+	// Отсутствие урока означает вступительный тест.
+	lessonId: integer('lesson_id'),
+	lessonOrder: integer('lesson_order'),
+	exercises: text('exercises').notNull(),
+	feedback: text('feedback').notNull().default('{}'),
+	result: text('result')
+})

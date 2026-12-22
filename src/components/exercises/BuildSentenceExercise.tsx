@@ -10,6 +10,7 @@ type Props = {
 	ru: string
 	blocks: string[]
 	answer: string
+	initialAnswer?: string[]
 	checked: boolean
 	onAnswerChange: (blocks: string[]) => void
 }
@@ -20,13 +21,23 @@ export default function BuildSentenceExercise({
 	ru,
 	blocks,
 	answer,
+	initialAnswer,
 	checked,
 	onAnswerChange
 }: Props) {
+	const [placed, setPlaced] = useState<Block[]>(() => {
+		const available = blocks.map((label, i) => ({ id: `b-${i}`, label }))
+		const restored: Block[] = []
+		for (const label of initialAnswer ?? []) {
+			const index = available.findIndex(block => block.label === label)
+			if (index !== -1) restored.push(...available.splice(index, 1))
+		}
+		return restored
+	})
 	const [bank, setBank] = useState<Block[]>(() =>
 		blocks.map((label, i) => ({ id: `b-${i}`, label }))
+			.filter(block => !placed.some(word => word.id === block.id))
 	)
-	const [placed, setPlaced] = useState<Block[]>([])
 
 	function addWord(block: Block) {
 		if (checked) return

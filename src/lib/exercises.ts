@@ -1,60 +1,23 @@
 import { db } from '@/db'
 import { words, sentences, lessonItems, lessons } from '@/db/schema'
-import { eq, lte, lt, inArray } from 'drizzle-orm'
+import { asc, eq, lte, lt, inArray } from 'drizzle-orm'
+import { randomUUID } from 'node:crypto'
+import { getDueWords } from '@/lib/session'
+import type { ChoiceExercise, Exercise, SentenceExercise } from '@/lib/exercise-types'
 
 // Транскрипция русскими буквами показывается только во флешкартах урока,
 // в самих упражнениях её нет.
 
-export type Exercise =
-	| {
-			id: string
-			type: 'translate'
-			wordId: number
-			promptAr: string
-			promptArPlain: string
-			options: string[]
-			answer: string
-	  }
-	| {
-			id: string
-			type: 'fill_gap'
-			sentenceId: number
-			wordId: number
-			arWithGap: string
-			ru: string
-			options: string[]
-			answer: string
-	  }
+export type StoredExercise =
+	| ((ChoiceExercise | SentenceExercise) & { answer: string })
 	| {
 			id: string
 			type: 'match_pairs'
-			pairs: {
-				wordId: number
-				ar: string
-				arPlain: string
-				ru: string
-			}[]
-	  }
-	| {
-			id: string
-			type: 'choose_spelling'
-			wordId: number
-			promptRu: string
-			options: string[]
-			answer: string
-	  }
-	| {
-			id: string
-			type: 'build_sentence'
-			sentenceId: number
-			wordId: number
-			ru: string
-			blocks: string[]
-			answer: string
+			pairs: { wordId: number; leftId: string; rightId: string; ar: string; ru: string }[]
 	  }
 
 // Перемешать массив (Fisher–Yates)
-function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[]): T[] {
 	const a = [...arr]
 	for (let i = a.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1))
@@ -64,10 +27,38 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 // Собрать варианты ответа: правильный + дистракторы из пула
-function buildOptions(answer: string, pool: string[], count: number): string[] {
-	const unique = [...new Set(pool.filter(p => p !== answer))]
+export function buildOptions(answer: string, pool: string[], count: number, fallback: string[] = []): string[] {
+	const unique = [...new Set(pool.filter(p => p && p !== answer))]
 	const picked = shuffle(unique).slice(0, count - 1)
+	const remaining = count - 1 - picked.length
+	if (remaining > 0) {
+		const available = [...new Set(fallback.filter(p => p && p !== answer && !picked.includes(p)))]
+		picked.push(...shuffle(available).slice(0, remaining))
+	}
 	return shuffle([answer, ...picked])
+}
+
+function shuffleBlocks(blocks: string[]): string[] {
+	const mixed = shuffle(blocks)
+	if (mixed.every((block, index) => block === blocks[index])) {
+		const different = mixed.findIndex(block => block !== mixed[0])
+		if (different !== -1) [mixed[0], mixed[different]] = [mixed[different], mixed[0]]
+	}
+	return mixed
+}
+
+// На клиент отправляем только задание; правильный ответ остаётся на сервере.
+export function publicExercise(exercise: StoredExercise): Exercise {
+	if (exercise.type === 'match_pairs') {
+		return {
+			id: exercise.id,
+			type: exercise.type,
+			left: exercise.pairs.map(pair => ({ id: pair.leftId, ar: pair.ar })),
+			right: shuffle(exercise.pairs.map(pair => ({ id: pair.rightId, ru: pair.ru })))
+		}
+	}
+	const { answer, ...question } = exercise
+	return question
 }
 
 // Собрать упражнения для урока
@@ -84,6 +75,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		.select()
 		.from(lessonItems)
 		.where(eq(lessonItems.lessonId, lessonId))
+		.orderBy(asc(lessonItems.id))
 
 	// Уроки-заглушки (без упражнений) не открываются
 	if (items.length === 0) return null
@@ -94,8 +86,8 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	const wordById = new Map(allWords.map(w => [w.id, w]))
 	const sentenceById = new Map(allSentences.map(s => [s.id, s]))
 
-	// Варианты ответов берём только из уже пройденного: слова и фразы,
-	// которые встречались в уроках до текущего включительно.
+	// Основной пул вариантов — слова предыдущих и текущего уроков.
+	// Общий словарь используем, только если вариантов не хватает.
 	const pastLessonRows = await db
 		.select({ id: lessons.id })
 		.from(lessons)
@@ -113,11 +105,6 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		pastItems.map(i => i.wordId).filter((x): x is number => !!x)
 	)
 	const taughtWords = allWords.filter(w => taughtWordIds.has(w.id))
-	// Для «заполни пропуск» — отдельные слова уже знакомых фраз
-	const knownTokens = new Set<string>()
-	for (const w of taughtWords) {
-		for (const t of w.ar.split(' ')) knownTokens.add(t.trim())
-	}
 
 	// Новые слова урока — те, что не встречались в уроках до текущего.
 	// Именно они попадают во флешкарты; слова для повторения — нет.
@@ -146,11 +133,18 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		[...currentWordIds].filter(id => !previouslyTaughtWordIds.has(id))
 	)
 
-	const exercises: Exercise[] = []
+	const dueWords = deviceId
+		? await getDueWords(deviceId, lesson.orderNum, 6, [...currentWordIds])
+		: []
+	const availableWords = [...new Map([...taughtWords, ...dueWords].map(w => [w.id, w])).values()]
+	const translations = availableWords.map(w => w.ru)
+	const spellings = availableWords.map(w => w.ar)
+	const allTranslations = allWords.map(w => w.ru)
+	const allSpellings = allWords.map(w => w.ar)
+	const exercises: StoredExercise[] = []
 	const matchWords: {
 		wordId: number
 		ar: string
-		arPlain: string
 		ru: string
 	}[] = []
 
@@ -166,11 +160,11 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					type: 'translate',
 					wordId: w.id,
 					promptAr: w.ar,
-					promptArPlain: w.arPlain,
 					options: buildOptions(
 						w.ru,
-						taughtWords.filter(x => !newWordIds.has(x.id)).map(x => x.ru),
-						4
+						translations,
+						4,
+						allTranslations
 					),
 					answer: w.ru
 				})
@@ -185,8 +179,9 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					promptRu: w.ru,
 					options: buildOptions(
 						w.ar,
-						taughtWords.filter(x => !newWordIds.has(x.id)).map(x => x.ar),
-						3
+						spellings,
+						3,
+						allSpellings
 					),
 					answer: w.ar
 				})
@@ -194,6 +189,10 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 			}
 			case 'fill_gap': {
 				if (!s || !item.wordId) break
+				const vocalized = /[\u064B-\u065F\u0670]/.test(s.answer)
+				const tokens = (pool: typeof allWords) => pool.flatMap(w =>
+					(vocalized ? w.ar : w.arPlain).split(/\s+/).map(token => token.replace(/[؟،,.!?]/g, ''))
+				)
 				exercises.push({
 					id: `g-${item.id}`,
 					type: 'fill_gap',
@@ -203,8 +202,9 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					ru: s.ru,
 					options: buildOptions(
 						s.answer,
-						taughtWords.filter(w => !newWordIds.has(w.id)).flatMap(w => w.arPlain.split(/\s+/)),
-						4
+						tokens(availableWords),
+						4,
+						tokens(allWords)
 					),
 					answer: s.answer
 				})
@@ -222,7 +222,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 					sentenceId: s.id,
 					wordId: item.wordId,
 					ru: s.ru,
-					blocks,
+					blocks: shuffleBlocks(blocks),
 					answer
 				})
 				break
@@ -232,7 +232,6 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 				matchWords.push({
 					wordId: w.id,
 					ar: w.ar,
-					arPlain: w.arPlain,
 					ru: w.ru
 				})
 				break
@@ -240,12 +239,29 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		}
 	}
 
+	// Персональные повторы дополняют учебный план, включая слова из других тем.
+	for (const [index, word] of dueWords.entries()) {
+		const review: StoredExercise = index % 2 === 0
+			? {
+				id: `r-${word.id}`, type: 'translate', wordId: word.id,
+				promptAr: word.ar, options: buildOptions(word.ru, translations, 4, allTranslations), answer: word.ru
+			}
+			: {
+				id: `r-${word.id}`, type: 'choose_spelling', wordId: word.id,
+				promptRu: word.ru, options: buildOptions(word.ar, spellings, 3, allSpellings), answer: word.ar
+			}
+		exercises.push(review)
+	}
+
 	// Пары идут последними: три новых слова и до двух слов для повторения.
 	if (matchWords.length > 0) {
 		exercises.push({
 			id: 'm-pairs',
 			type: 'match_pairs',
-			pairs: matchWords.slice(0, 5)
+			pairs: matchWords.slice(0, 5).map(word => ({
+				wordId: word.wordId, ar: word.ar, ru: word.ru,
+				leftId: randomUUID(), rightId: randomUUID()
+			}))
 		})
 	}
 

@@ -1,6 +1,9 @@
 import { db } from "@/db";
 import { userStats, userProgress, words } from "@/db/schema";
-import { eq, and, lte, lt, asc } from "drizzle-orm";
+import { eq, and, lte, asc, desc, min, notInArray } from "drizzle-orm";
+
+export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type SessionDb = typeof db | DbTransaction;
 
 // Интервалы повторения в номерах уроков (индекс = reviewStage).
 // 1 → 3 → 7 → 16 → 35 уроков: тот же принцип растущего интервала,
@@ -14,16 +17,18 @@ export function today(): string {
 }
 
 // Найти или создать статистику устройства.
-export async function getOrCreateStats(deviceId: string) {
-  const rows = await db
+export async function getOrCreateStats(deviceId: string, connection?: SessionDb): Promise<typeof userStats.$inferSelect> {
+  if (!connection) return db.transaction(tx => getOrCreateStats(deviceId, tx));
+  const rows = await connection
     .select()
     .from(userStats)
     .where(eq(userStats.deviceId, deviceId))
+    .orderBy(asc(userStats.id))
     .limit(1);
 
   if (rows.length > 0) return rows[0];
 
-  const [created] = await db
+  const [created] = await connection
     .insert(userStats)
     .values({
       deviceId,
@@ -73,22 +78,23 @@ export async function updateStrength(
   deviceId: string,
   wordId: number,
   correct: boolean,
-  lessonOrder: number = 1
+  lessonOrder: number = 1,
+  connection: SessionDb = db
 ) {
-  const rows = await db
+  const progressKey = and(eq(userProgress.deviceId, deviceId), eq(userProgress.wordId, wordId));
+  const rows = await connection
     .select()
     .from(userProgress)
-    .where(
-      and(eq(userProgress.deviceId, deviceId), eq(userProgress.wordId, wordId))
-    )
+    .where(progressKey)
+    .orderBy(desc(userProgress.lastSeenAt), desc(userProgress.id))
     .limit(1);
 
   const now = new Date().toISOString();
 
   if (rows.length === 0) {
     const stage = correct ? 1 : 0;
-    const gap = correct ? REVIEW_INTERVALS[0] : REVIEW_INTERVALS[0];
-    await db.insert(userProgress).values({
+    const gap = REVIEW_INTERVALS[0];
+    await connection.insert(userProgress).values({
       deviceId,
       wordId,
       strength: stage,
@@ -103,6 +109,20 @@ export async function updateStrength(
   }
 
   const current = rows[0];
+  const effectiveOrder = Math.max(lessonOrder, current.lastSeenLessonOrder ?? 0);
+
+  // Ранний повтор закрепляет слово, но не ускоряет расписание.
+  if (correct && current.dueLessonOrder !== null && lessonOrder < current.dueLessonOrder) {
+    await connection.update(userProgress).set({
+      strength: current.reviewStage,
+      lastSeenAt: now,
+      reviewStage: current.reviewStage,
+      lastSeenLessonOrder: current.lastSeenLessonOrder,
+      dueLessonOrder: current.dueLessonOrder,
+      lapses: current.lapses,
+    }).where(progressKey);
+    return current.reviewStage;
+  }
   let stage = current.reviewStage;
   let lapses = current.lapses;
   let gap: number;
@@ -116,17 +136,17 @@ export async function updateStrength(
     gap = REVIEW_INTERVALS[0];
   }
 
-  await db
+  await connection
     .update(userProgress)
     .set({
       strength: stage,
       lastSeenAt: now,
       reviewStage: stage,
-      lastSeenLessonOrder: lessonOrder,
-      dueLessonOrder: lessonOrder + gap,
+      lastSeenLessonOrder: effectiveOrder,
+      dueLessonOrder: effectiveOrder + gap,
       lapses,
     })
-    .where(eq(userProgress.id, current.id));
+    .where(progressKey);
 
   return stage;
 }
@@ -136,7 +156,8 @@ export async function updateStrength(
 export async function getDueWords(
   deviceId: string,
   lessonOrder: number,
-  limit: number = 6
+  limit: number = 6,
+  excludeWordIds: number[] = []
 ) {
   const rows = await db
     .select({ word: words })
@@ -146,10 +167,11 @@ export async function getDueWords(
       and(
         eq(userProgress.deviceId, deviceId),
         lte(userProgress.dueLessonOrder, lessonOrder),
-        lt(userProgress.reviewStage, 5)
+        excludeWordIds.length > 0 ? notInArray(userProgress.wordId, excludeWordIds) : undefined
       )
     )
-    .orderBy(asc(userProgress.dueLessonOrder))
+    .groupBy(words.id)
+    .orderBy(asc(min(userProgress.dueLessonOrder)))
     .limit(limit);
 
   return rows.map((r) => r.word);

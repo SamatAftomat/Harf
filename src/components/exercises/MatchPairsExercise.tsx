@@ -1,109 +1,77 @@
 'use client'
 
 import { useState } from 'react'
+import type { PairExercise, PairFeedback, PairMove } from '@/lib/exercise-types'
 
-// Упражнение 3: соедини пары. 5 арабских слов слева, 5 русских справа вразброс.
-type Pair = {
-	wordId: number
-	ar: string
-	arPlain: string
-	ru: string
-}
-
+// Соединение пар проверяется на сервере после каждого выбора.
 type Props = {
-	pairs: Pair[]
-	onComplete: (result: { correct: boolean; wrongWordIds: number[] }) => void
+	left: PairExercise['left']
+	right: PairExercise['right']
+	feedback?: PairFeedback
+	onMove: (move: PairMove) => Promise<PairFeedback | undefined>
 }
 
-function shuffle<T>(arr: T[]): T[] {
-	const a = [...arr]
-	for (let i = a.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1))
-		;[a[i], a[j]] = [a[j], a[i]]
-	}
-	return a
-}
+export default function MatchPairsExercise({ left, right, feedback, onMove }: Props) {
+	const [selectedAr, setSelectedAr] = useState<string | null>(null)
+	const [wrongFlash, setWrongFlash] = useState<string | null>(null)
+	const matched = feedback?.matched ?? []
 
-export default function MatchPairsExercise({ pairs, onComplete }: Props) {
-	const [ruOrder] = useState(() => shuffle(pairs))
-	const [selectedAr, setSelectedAr] = useState<number | null>(null)
-	const [matched, setMatched] = useState<number[]>([])
-	const [wrongWordIds, setWrongWordIds] = useState<number[]>([])
-	const [wrongFlash, setWrongFlash] = useState<number | null>(null)
-	const [finished, setFinished] = useState(false)
+	async function pickRu(rightId: string) {
+		if (selectedAr === null || feedback?.complete || matched.some(move => move.rightId === rightId)) return
+		const response = await onMove({ leftId: selectedAr, rightId })
+		if (!response) return
 
-	function pickRu(ruWordId: number) {
-		if (selectedAr === null || matched.includes(ruWordId) || finished) return
-
-		if (selectedAr === ruWordId) {
-			const next = [...matched, ruWordId]
-			setMatched(next)
-			setSelectedAr(null)
-			if (next.length === pairs.length) {
-				setFinished(true)
-				// Реальный результат: упражнение считается верным,
-				// только если не было ни одной ошибки.
-				onComplete({ correct: wrongWordIds.length === 0, wrongWordIds })
-			}
-		} else {
-			// Ошибка: запоминаем слово и даём понять, что пара не подошла.
-			setWrongWordIds(ids =>
-				ids.includes(selectedAr) ? ids : [...ids, selectedAr]
-			)
-			setWrongFlash(ruWordId)
-			setTimeout(() => setWrongFlash(null), 600)
-			setSelectedAr(null)
+		if (!response.matched.some(move => move.leftId === selectedAr && move.rightId === rightId)) {
+			setWrongFlash(rightId)
+			setTimeout(() => setWrongFlash(value => value === rightId ? null : value), 600)
 		}
+		setSelectedAr(null)
 	}
 
 	return (
 		<div className="flex flex-col gap-5">
 			<div className="flex items-center justify-between">
 				<p className="text-sm text-muted">Соедини пары</p>
-				<p
-					className="text-sm font-semibold text-emerald-deep"
-					aria-live="polite"
-				>
-					{matched.length} из {pairs.length}
+				<p className="text-sm font-semibold text-emerald-deep" aria-live="polite">
+					{matched.length} из {left.length}
 				</p>
 			</div>
-
 			<div className="grid grid-cols-2 gap-3">
 				<div className="flex flex-col gap-3">
-					{pairs.map(p => {
-						const done = matched.includes(p.wordId)
-						const active = selectedAr === p.wordId
-						const wrong = wrongWordIds.includes(p.wordId)
+					{left.map(pair => {
+						const done = matched.some(move => move.leftId === pair.id)
+						const active = selectedAr === pair.id
+						const wrong = feedback?.wrongLeftIds.includes(pair.id)
 						return (
 							<button
-								key={p.wordId}
+								key={pair.id}
 								disabled={done}
-								onClick={() => setSelectedAr(p.wordId)}
+								onClick={() => setSelectedAr(pair.id)}
 								className={[
 									'tap ar rounded-2xl border-2 px-3 py-3 text-2xl',
 									done
 										? 'border-success bg-success/10 text-success opacity-70'
-										: wrong
-											? 'border-error/50 bg-error/5'
-											: active
-												? 'border-emerald-deep bg-emerald-deep/10'
+										: active
+											? 'border-emerald-deep bg-emerald-deep/10'
+											: wrong
+												? 'border-error/50 bg-error/5'
 												: 'border-black/10 bg-card hover:border-emerald-deep/40'
 								].join(' ')}
 							>
-								{p.ar}
+								{pair.ar}
 							</button>
 						)
 					})}
 				</div>
 				<div className="flex flex-col gap-3">
-					{ruOrder.map(p => {
-						const done = matched.includes(p.wordId)
-						const flash = wrongFlash === p.wordId
+					{right.map(pair => {
+						const done = matched.some(move => move.rightId === pair.id)
+						const flash = wrongFlash === pair.id
 						return (
 							<button
-								key={p.wordId}
+								key={pair.id}
 								disabled={done}
-								onClick={() => pickRu(p.wordId)}
+								onClick={() => pickRu(pair.id)}
 								className={[
 									'tap rounded-2xl border-2 px-3 py-3 text-base',
 									done
@@ -113,7 +81,7 @@ export default function MatchPairsExercise({ pairs, onComplete }: Props) {
 											: 'border-black/10 bg-card hover:border-emerald-deep/40'
 								].join(' ')}
 							>
-								{p.ru}
+								{pair.ru}
 							</button>
 						)
 					})}
@@ -122,3 +90,4 @@ export default function MatchPairsExercise({ pairs, onComplete }: Props) {
 		</div>
 	)
 }
+

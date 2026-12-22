@@ -1,25 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDeviceId, apiGet, apiPost } from "@/lib/client";
+import type { AnswerFeedback, ChoiceExercise } from "@/lib/exercise-types";
 
-type Q = {
-  wordId: number;
-  ar: string;
-  arPlain: string;
-  options: string[];
-  answer: string;
-};
+type Q = Extract<ChoiceExercise, { type: "translate" }>;
 
 export default function Onboarding() {
   const router = useRouter();
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
   const [questions, setQuestions] = useState<Q[]>([]);
+  const [attemptId, setAttemptId] = useState("");
   const [idx, setIdx] = useState(0);
-  const [correct, setCorrect] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
+  const checked = feedback !== null;
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const [error, setError] = useState("");
   const [startLesson, setStartLesson] = useState(1);
   const [ready, setReady] = useState(false);
 
@@ -37,30 +36,69 @@ export default function Onboarding() {
   }, [router]);
 
   async function startTest() {
-    const res = await apiGet<{ questions: Q[] }>("/api/level-test/submit");
-    setQuestions(res.questions);
-    setPhase("test");
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await apiGet<{ attemptId: string; questions: Q[] }>(
+        `/api/level-test/submit?deviceId=${encodeURIComponent(getDeviceId())}`
+      );
+      if (!res.attemptId || !res.questions.length) throw new Error("no questions");
+      setQuestions(res.questions);
+      setAttemptId(res.attemptId);
+      setPhase("test");
+    } catch {
+      setError("Не удалось загрузить тест. Попробуй ещё раз.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
-  function check() {
-    if (!selected) return;
-    setChecked(true);
-    if (selected === questions[idx].answer) setCorrect((c) => c + 1);
+  async function check() {
+    if (!selected || checked || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await apiPost<AnswerFeedback>("/api/level-test/submit", {
+        action: "answer", attemptId, deviceId: getDeviceId(),
+        exerciseId: questions[idx].id, response: selected
+      });
+      setFeedback(response);
+      if (typeof response.submitted === "string") setSelected(response.submitted);
+    } catch {
+      setError("Не удалось проверить ответ. Попробуй ещё раз.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
   async function next() {
+    if (pending.current || !checked) return;
     if (idx + 1 < questions.length) {
       setIdx(idx + 1);
       setSelected(null);
-      setChecked(false);
+      setFeedback(null);
       return;
     }
-    const res = await apiPost<{ startLesson: number }>(
-      "/api/level-test/submit",
-      { deviceId: getDeviceId(), correct, total: questions.length }
-    );
-    setStartLesson(res.startLesson);
-    setPhase("done");
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await apiPost<{ startLesson: number }>("/api/level-test/submit", {
+        action: "finish", attemptId, deviceId: getDeviceId()
+      });
+      setStartLesson(res.startLesson);
+      setPhase("done");
+    } catch {
+      setError("Не удалось сохранить результат. Попробуй ещё раз.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
   if (!ready) return null;
@@ -123,9 +161,10 @@ export default function Onboarding() {
           <div className="flex w-full flex-col gap-3">
             <button
               onClick={startTest}
+              disabled={busy}
               className="w-full rounded-2xl bg-emerald-deep px-6 py-4 text-lg font-semibold text-white shadow-md active:scale-[0.98] transition"
             >
-              Начать тест
+              {busy ? "Загрузка…" : "Начать тест"}
             </button>
             <button
               onClick={() => router.push("/learn")}
@@ -134,6 +173,7 @@ export default function Onboarding() {
               Пропустить тест
             </button>
           </div>
+          {error && <p role="alert" className="text-sm text-error">{error}</p>}
         </div>
       </main>
     );
@@ -152,16 +192,16 @@ export default function Onboarding() {
         <p className="text-muted mb-4 text-sm">
           Вопрос {idx + 1} из {questions.length}
         </p>
-        <div className="ar mb-6 text-center text-4xl font-semibold">{q.ar}</div>
+        <div className="ar mb-6 text-center text-4xl font-semibold">{q.promptAr}</div>
         <div className="grid grid-cols-1 gap-3">
           {q.options.map((opt) => {
             const isSel = selected === opt;
-            const isCorrect = checked && opt === q.answer;
-            const isWrong = checked && isSel && opt !== q.answer;
+            const isCorrect = checked && opt === feedback?.correctAnswer;
+            const isWrong = checked && isSel && opt !== feedback?.correctAnswer;
             return (
               <button
                 key={opt}
-                disabled={checked}
+                disabled={checked || busy}
                 onClick={() => setSelected(opt)}
                 className={[
                   "rounded-2xl border-2 px-4 py-3.5 text-left text-lg transition",
@@ -179,10 +219,11 @@ export default function Onboarding() {
             );
           })}
         </div>
+        {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
         <div className="mt-auto pt-6">
           {!checked ? (
             <button
-              disabled={!selected}
+              disabled={!selected || busy}
               onClick={check}
               className="w-full rounded-2xl bg-emerald-deep px-6 py-4 text-lg font-semibold text-white disabled:opacity-40"
             >
@@ -191,6 +232,7 @@ export default function Onboarding() {
           ) : (
             <button
               onClick={next}
+              disabled={busy}
               className="w-full rounded-2xl bg-brass px-6 py-4 text-lg font-semibold text-white"
             >
               Дальше
