@@ -239,8 +239,7 @@ async function main() {
 				.sort((a, b) => a.dueOrder - b.dueOrder)
 				.filter((entry, index, entries) => entries.findIndex(item => item.id === entry.id) === index)
 				.slice(0, MAX_SCHEDULED_REVIEWS)
-			const reviewWordIds = dueReviews.map(review => review.id)
-			const pairWordIds = [...newWords.slice(0, 3).map(w => w.id), ...reviewWordIds.slice(0, 2)]
+			const pairWordIds = newWords.map(w => w.id)
 			const usedSentences = new Set<number>()
 			for (const [index, w] of newWords.entries()) {
 				const tokens = new Set(w.arPlain.split(/\s+/).map(normalizeToken))

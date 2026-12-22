@@ -53,11 +53,21 @@ function shuffleBlocks(blocks: string[]): string[] {
 // отправляем только вопрос, сохраняя проверку каждого ответа на сервере.
 export function publicExercise(exercise: StoredExercise, includeSolution = false): Exercise | PracticeExercise {
 	if (exercise.type === 'match_pairs') {
+		const left = shuffle(exercise.pairs)
+		const right = shuffle(exercise.pairs)
+		// Перемешиваем обе колонки и убираем совпадение правильных пар по строкам.
+		if (left.length > 1) {
+			for (const [index, pair] of left.entries()) {
+				if (pair.rightId !== right[index].rightId) continue
+				const next = (index + 1) % right.length
+				;[right[index], right[next]] = [right[next], right[index]]
+			}
+		}
 		const question = {
 			id: exercise.id,
 			type: exercise.type,
-			left: exercise.pairs.map(pair => ({ id: pair.leftId, ar: pair.ar })),
-			right: shuffle(exercise.pairs.map(pair => ({ id: pair.rightId, ru: pair.ru })))
+			left: left.map(pair => ({ id: pair.leftId, ar: pair.ar })),
+			right: right.map(pair => ({ id: pair.rightId, ru: pair.ru }))
 		}
 		return includeSolution
 			? { ...question, pairs: exercise.pairs.map(({ leftId, rightId, ar, ru }) => ({ leftId, rightId, ar, ru })) }
@@ -139,15 +149,14 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 	const newWordIds = new Set(
 		[...currentWordIds].filter(id => !previouslyTaughtWordIds.has(id))
 	)
-	// Резервируем последнее задание для пар, даже в старых уроках без него.
-	const plannedPairIds = items.filter(item => item.exerciseType === 'match_pairs').map(item => item.wordId)
-	const pairIds = [...new Set(plannedPairIds)].filter((id): id is number => id !== null && wordById.has(id))
-	const fallbackPairIds = [...newWordIds, ...currentWordIds].filter(id => wordById.has(id))
-	const matchWords = [...new Set(pairIds.length > 0 ? pairIds : fallbackPairIds)]
-		.slice(0, 5).map(id => wordById.get(id)!)
+	// Карточки и финальные пары используют один список новых слов урока.
+	const newWords = [...newWordIds].flatMap(id => {
+		const word = wordById.get(id)
+		return word ? [word] : []
+	})
 
 	const dueWords = deviceId
-		? await getDueWords(deviceId, lesson.orderNum, 6, [...newWordIds, ...matchWords.map(word => word.id)])
+		? await getDueWords(deviceId, lesson.orderNum, 6, [...newWordIds])
 		: []
 	const availableWords = [...new Map([...taughtWords, ...dueWords].map(w => [w.id, w])).values()]
 	const translations = availableWords.map(w => w.ru)
@@ -240,7 +249,7 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 
 	// Сохраняем задания для новых слов, затем отдаём свободные места
 	// персональным повторам. Оставшиеся места занимают плановые повторы.
-	const regularLimit = MAX_LESSON_EXERCISES - 1
+	const regularLimit = MAX_LESSON_EXERCISES - (newWords.length > 0 ? 1 : 0)
 	const targets = exercises.filter(exercise => newWordIds.has(exercise.wordId)).slice(0, regularLimit)
 	const plannedReviews = exercises.filter(exercise => !newWordIds.has(exercise.wordId))
 	const selectedDue = dueWords.slice(0, regularLimit - targets.length)
@@ -267,12 +276,12 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		limitedExercises.push(review)
 	}
 
-	// Соединение пар всегда завершает урок.
-	if (matchWords.length > 0) {
+	// Соединение всех новых слов завершает урок.
+	if (newWords.length > 0) {
 		limitedExercises.push({
 			id: 'm-pairs',
 			type: 'match_pairs',
-			pairs: matchWords.map(word => ({
+			pairs: newWords.map(word => ({
 				wordId: word.id, ar: word.ar, ru: word.ru,
 				leftId: randomUUID(), rightId: randomUUID()
 			}))
@@ -281,23 +290,12 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 
 	// Флешкарты: уникальные новые слова урока. Порядок сохраняем таким,
 	// как он задан в контенте: для чисел 0, 1, 2 ... 10, 11, 12 ...
-	const cardMap = new Map<
-		number,
-		{ wordId: number; ar: string; arPlain: string; ru: string; tr?: string }
-	>()
-	for (const item of items) {
-		if (!item.wordId || !newWordIds.has(item.wordId)) continue
-		const w = wordById.get(item.wordId)
-		if (w && !cardMap.has(w.id)) {
-			cardMap.set(w.id, {
-				wordId: w.id,
-				ar: w.ar,
-				arPlain: w.arPlain,
-				ru: w.ru,
-				tr: w.tr ?? undefined
-			})
-		}
-	}
-	const cards = [...cardMap.values()]
+	const cards = newWords.map(word => ({
+		wordId: word.id,
+		ar: word.ar,
+		arPlain: word.arPlain,
+		ru: word.ru,
+		tr: word.tr ?? undefined
+	}))
 	return { lesson, exercises: limitedExercises, cards }
 }
