@@ -530,5 +530,229 @@
     "ar_plain": "لا",
     "ru": "нет; не",
     "role": "particle"
+  },
+  {
+    "key": "context-كتاب",
+    "ar": "كِتَابٌ",
+    "ar_plain": "كتاب",
+    "ru": "книга",
+    "role": "context"
+  },
+  {
+    "key": "context-هما",
+    "ar": "هُمَا",
+    "ar_plain": "هما",
+    "ru": "они двое",
+    "role": "context"
+  },
+  {
+    "key": "context-نحن",
+    "ar": "نَحْنُ",
+    "ar_plain": "نحن",
+    "ru": "мы",
+    "role": "context"
+  },
+  {
+    "key": "context-ريالا",
+    "ar": "رِيَالًا",
+    "ar_plain": "ريالا",
+    "ru": "риал после числа",
+    "role": "context"
+  },
+  {
+    "key": "context-كتابا",
+    "ar": "كِتَابًا",
+    "ar_plain": "كتابا",
+    "ru": "книга после числа",
+    "role": "context"
+  },
+  {
+    "key": "context-عمري",
+    "ar": "عُمْرِي",
+    "ar_plain": "عمري",
+    "ru": "мой возраст",
+    "role": "context"
+  },
+  {
+    "key": "context-عاما",
+    "ar": "عَامًا",
+    "ar_plain": "عاما",
+    "ru": "год после числа",
+    "role": "context"
+  },
+  {
+    "key": "context-هم",
+    "ar": "هُمْ",
+    "ar_plain": "هم",
+    "ru": "они",
+    "role": "context"
+  },
+  {
+    "key": "context-عندي",
+    "ar": "عِنْدِي",
+    "ar_plain": "عندي",
+    "ru": "у меня есть",
+    "role": "context"
+  },
+  {
+    "key": "context-عندك",
+    "ar": "عِنْدَكَ",
+    "ar_plain": "عندك",
+    "ru": "у тебя есть",
+    "role": "context"
+  },
+  {
+    "key": "context-له",
+    "ar": "لَهُ",
+    "ar_plain": "له",
+    "ru": "у него",
+    "role": "context"
+  },
+  {
+    "key": "context-لها",
+    "ar": "لَهَا",
+    "ar_plain": "لها",
+    "ru": "у неё",
+    "role": "context"
+  },
+  {
+    "key": "context-واحدة",
+    "ar": "وَاحِدَةٌ",
+    "ar_plain": "واحدة",
+    "ru": "одна",
+    "role": "context"
+  },
+  {
+    "key": "context-كبيرة",
+    "ar": "كَبِيرَةٌ",
+    "ar_plain": "كبيرة",
+    "ru": "большая",
+    "role": "context"
+  },
+  {
+    "key": "context-لأبي",
+    "ar": "لِأَبِي",
+    "ar_plain": "لأبي",
+    "ru": "для моего отца",
+    "role": "context"
+  },
+  {
+    "key": "context-صغيرة",
+    "ar": "صَغِيرَةٌ",
+    "ar_plain": "صغيرة",
+    "ru": "маленькая",
+    "role": "context"
+  },
+  {
+    "key": "context-جميل",
+    "ar": "جَمِيلٌ",
+    "ar_plain": "جميل",
+    "ru": "красивый",
+    "role": "context"
+  },
+  {
+    "key": "context-للبيت",
+    "ar": "لِلْبَيْتِ",
+    "ar_plain": "للبيت",
+    "ru": "у дома",
+    "role": "context"
+  },
+  {
+    "key": "context-جميلة",
+    "ar": "جَمِيلَةٌ",
+    "ar_plain": "جميلة",
+    "ru": "красивая",
+    "role": "context"
+  },
+  {
+    "key": "context-وجبن",
+    "ar": "وَجُبْنٌ",
+    "ar_plain": "وجبن",
+    "ru": "и сыр",
+    "role": "context"
+  },
+  {
+    "key": "context-عندكم",
+    "ar": "عِنْدَكُمْ",
+    "ar_plain": "عندكم",
+    "ru": "у вас есть",
+    "role": "context"
+  },
+  {
+    "key": "context-أرزا",
+    "ar": "أَرُزًّا",
+    "ar_plain": "أرزا",
+    "ru": "рис (винительный падеж)",
+    "role": "context"
+  },
+  {
+    "key": "context-مع",
+    "ar": "مَعَ",
+    "ar_plain": "مع",
+    "ru": "с",
+    "role": "context"
+  },
+  {
+    "key": "context-خفيف",
+    "ar": "خَفِيفٌ",
+    "ar_plain": "خفيف",
+    "ru": "лёгкий",
+    "role": "context"
+  },
+  {
+    "key": "context-جدا",
+    "ar": "جِدًّا",
+    "ar_plain": "جدا",
+    "ru": "очень",
+    "role": "context"
+  },
+  {
+    "key": "context-أصغر",
+    "ar": "أَصْغَرُ",
+    "ar_plain": "أصغر",
+    "ru": "меньше",
+    "role": "context"
+  },
+  {
+    "key": "context-هناك",
+    "ar": "هُنَاكَ",
+    "ar_plain": "هناك",
+    "ru": "там",
+    "role": "context"
+  },
+  {
+    "key": "context-قريب",
+    "ar": "قَرِيبٌ",
+    "ar_plain": "قريب",
+    "ru": "близкий",
+    "role": "context"
+  },
+  {
+    "key": "context-جيد",
+    "ar": "جَيِّدٌ",
+    "ar_plain": "جيد",
+    "ru": "хороший",
+    "role": "context"
+  },
+  {
+    "key": "context-هنا",
+    "ar": "هُنَا",
+    "ar_plain": "هنا",
+    "ru": "здесь",
+    "role": "context"
+  },
+  {
+    "key": "context-نلتقي",
+    "ar": "نَلْتَقِي",
+    "ar_plain": "نلتقي",
+    "ru": "встретимся",
+    "role": "context"
+  },
+  {
+    "key": "context-ذهبت",
+    "ar": "ذَهَبْتُ",
+    "ar_plain": "ذهبت",
+    "ru": "я ходил",
+    "role": "context"
   }
 ]

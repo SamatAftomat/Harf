@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getDeviceId } from '@/lib/client'
 import type { LessonType } from '@/lib/exercise-types'
 
@@ -104,20 +105,34 @@ export default function LearnMap() {
 						>
 							<Link
 								href={locked ? '#' : `/lesson/${l.id}`}
+								onClick={locked ? event => event.preventDefault() : undefined}
+								aria-label={`${l.title}, ${done ? 'пройден' : locked ? 'закрыт' : 'начать'}`}
+								aria-current={isCurrent ? 'step' : undefined}
 								aria-disabled={locked}
 								title={!l.hasContent ? 'Скоро' : undefined}
 								className={[
-									'tap flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold shadow-md',
+									'tap relative flex h-20 w-20 items-center justify-center rounded-full border-2 shadow-md',
 									done
-										? 'bg-emerald-deep text-white'
+										? 'border-emerald-deep/30 bg-emerald-50'
 										: isCurrent
-											? 'bg-brass text-white ring-4 ring-brass/30 animate-pulse-soft'
+											? 'border-brass bg-card ring-4 ring-brass/30 motion-safe:animate-pulse-soft'
 											: locked
-												? 'bg-black/10 text-black/30'
-												: 'bg-card text-emerald-deep'
+												? 'border-black/5 bg-stone-100'
+												: 'border-transparent bg-card'
 								].join(' ')}
 							>
-								{done ? '✓' : l.hasContent ? (l.type === 'review' ? '↻' : l.type === 'pairs' ? '⛓' : l.type === 'master' ? '★' : l.orderNum) : '🔒'}
+								<Image
+									src={`/lessons/${l.type}.webp`}
+									alt="" width={72} height={72} unoptimized
+									className={locked ? 'opacity-65 saturate-50' : undefined}
+								/>
+								{(done || locked) && (
+									<Image
+										src={done ? '/lessons/done.webp' : '/lessons/lock.webp'}
+										alt="" width={30} height={30} unoptimized
+										className="absolute -right-1 -bottom-1 rounded-full bg-card shadow-sm"
+									/>
+								)}
 							</Link>
 							<span className="mt-1 max-w-[120px] text-center text-xs text-muted">
 								{l.hasContent ? l.title : 'Скоро'}

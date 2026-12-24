@@ -64,6 +64,15 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 		const sentenceOffset = sentenceMax.value ?? 0
 		const oldKeys = lessonKeys(oldLessons)
 		const oldIntroduced = oldIntroductions(oldLessons, oldItems, oldWords)
+		// При добавлении тем в конец курса сохраняем ссылки, попытки и прогресс без переноса.
+		const previousByOrder = new Map(oldLessons.map(lesson => [lesson.orderNum, lesson]))
+		const extendsCourse = oldLessons.length > 0 && oldLessons.every(previous => {
+			const next = plan.lessons[previous.orderNum - 1]
+			if (next?.topic !== previous.topic || next.type !== previous.type) return false
+			const introduced = oldIntroduced.get(previous.id) ?? []
+			const targets = plan.words.filter(word => word.introducedAt === previous.orderNum)
+			return targets.length === introduced.length && targets.every(word => introduced.includes(word.ar))
+		})
 		const oldWordByAr = new Map(oldWords.map(word => [word.ar, word]))
 		const oldWordById = new Map(oldWords.map(word => [word.id, word]))
 
@@ -106,6 +115,7 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 			})))
 		}
 		const insertedLessons = await tx.insert(lessons).values(plan.lessons.map(lesson => ({
+			id: extendsCourse ? previousByOrder.get(lesson.orderNum)?.id : undefined,
 			level: 'A1', orderNum: lesson.orderNum, topic: lesson.topic, type: lesson.type, title: lesson.title
 		}))).returning()
 		const lessonByOrder = new Map(insertedLessons.map(lesson => [lesson.orderNum, lesson]))
@@ -115,7 +125,10 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 			sentenceId: exercise.sentenceId === undefined ? null : sentenceOffset + exercise.sentenceId,
 			exerciseType: exercise.type, orderInLesson: exercise.orderInLesson
 		}))))
-		for (const batch of chunk(rows)) await tx.insert(lessonItems).values(batch)
+		for (const batch of chunk(rows, 180)) await tx.insert(lessonItems).values(batch)
+
+		const result = { words: plan.words.length, sentences: plan.sentences.length, lessons: plan.lessons.length }
+		if (extendsCourse) return result
 
 		const newKeys = lessonKeys(insertedLessons)
 		const oldOrderToNewOrder = new Map<number, number>()
@@ -172,7 +185,7 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 				set: { wordId: sql`excluded.word_id`, lastSeenLessonOrder: sql`excluded.last_seen_lesson_order`, dueLessonOrder: sql`excluded.due_lesson_order` }
 			})
 		}
-		return { words: plan.words.length, sentences: plan.sentences.length, lessons: plan.lessons.length }
+		return result
 	})
 }
 

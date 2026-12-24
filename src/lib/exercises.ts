@@ -1,6 +1,6 @@
 import { db } from '@/db'
 import { words, sentences, lessonItems, lessons } from '@/db/schema'
-import { asc, eq, lte } from 'drizzle-orm'
+import { asc, eq, inArray, lte } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { getDueWords } from '@/lib/session'
 import { ensureCurriculumSchema } from '@/db/curriculum-schema'
@@ -98,14 +98,15 @@ function makeIndividual(item: ItemRow, word: WordRow, sentence: SentenceRow | un
 			}
 		case 'fill_gap': {
 			if (!sentence) return null
-			const vocalized = /[\u064B-\u065F\u0670]/.test(sentence.answer)
+			const answer = sentence.answer.normalize('NFC')
+			const vocalized = /[\u064B-\u065F\u0670]/.test(answer)
 			const tokens = (values: WordRow[]) => values.flatMap(w =>
-				(vocalized ? w.ar : w.arPlain).split(/\s+/).map(token => token.replace(/[؟،,.!?…]/g, ''))
+				(vocalized ? w.ar : w.arPlain).split(/\s+/).map(token => token.normalize('NFC').replace(/[؟،,.!?…]/g, ''))
 			)
 			return {
 				id: `g-${item.id}`, type: 'fill_gap', sentenceId: sentence.id, wordId: word.id,
 				arWithGap: sentence.arWithGap, ru: sentence.ru,
-				options: buildOptions(sentence.answer, tokens(pool), 4, tokens(fallback)), answer: sentence.answer
+				options: buildOptions(answer, tokens(pool), 4, tokens(fallback)), answer
 			}
 		}
 		case 'build_sentence': {
@@ -246,7 +247,8 @@ export async function buildLesson(lessonId: number, deviceId?: string) {
 		.orderBy(asc(lessonItems.orderInLesson), asc(lessonItems.id))
 	if (!items.length) return null
 	const allWords = await db.select().from(words)
-	const allSentences = await db.select().from(sentences)
+	const sentenceIds = items.flatMap(item => item.sentenceId === null ? [] : [item.sentenceId])
+	const allSentences = sentenceIds.length ? await db.select().from(sentences).where(inArray(sentences.id, sentenceIds)) : []
 	const wordById = new Map(allWords.map(word => [word.id, word]))
 	const sentenceById = new Map(allSentences.map(sentence => [sentence.id, sentence]))
 	if (items.every(item => item.orderInLesson !== null && Number.isInteger(item.orderInLesson) && item.orderInLesson > 0)) {

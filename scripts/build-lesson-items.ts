@@ -1,5 +1,6 @@
 import wordsData from '../content/words-a1.json'
 import sentencesData from '../content/sentences-a1.json'
+import contexts from '../content/contexts-a1.json'
 import helpersData from '../content/helpers-a1.json'
 import namesData from '../content/names.json'
 import topicLinks from '../content/topic-links.json'
@@ -10,7 +11,12 @@ export const TOPICS = [
 	{ slug: 'polite', title: 'Вежливость' },
 	{ slug: 'numbers', title: 'Числа' },
 	{ slug: 'family', title: 'Семья' },
-	{ slug: 'home', title: 'Дом' }
+	{ slug: 'home', title: 'Дом' },
+	{ slug: 'food', title: 'Еда' },
+	{ slug: 'colors', title: 'Цвета' },
+	{ slug: 'clothes', title: 'Одежда' },
+	{ slug: 'shop', title: 'Магазин' },
+	{ slug: 'weekdays', title: 'Дни недели' }
 ] as const
 
 export type IndividualType = 'translate' | 'choose_spelling' | 'fill_gap' | 'build_sentence'
@@ -62,8 +68,10 @@ const demonstratives: Record<string, string> = {
 	'حمام': 'هَذَا', 'طاولة': 'هَذِهِ', 'كرسي': 'هَذَا', 'سرير': 'هَذَا', 'مفتاح': 'هَذَا'
 }
 
+const contextByTarget = new Map(contexts.map(context => [context.target, context]))
+
 function canUseSentence(word: PlannedWord) {
-	return displayTokens(word.ar).length > 1 || Boolean(demonstratives[word.ar_plain])
+	return contextByTarget.has(word.ar) || displayTokens(word.ar).length > 1 || Boolean(demonstratives[word.ar_plain])
 }
 
 export function sentenceUsesIntroducedWords(sentence: PlannedSentence, word: PlannedWord, words: PlannedWord[], order: number) {
@@ -71,7 +79,11 @@ export function sentenceUsesIntroducedWords(sentence: PlannedSentence, word: Pla
 	if (!containsTokens(tokens, displayTokens(word.ar))) return false
 	const known = new Set([...helperTokens, ...words.filter(item => item.introducedAt <= order)
 		.flatMap(item => item.ar_plain.split(/\s+/).map(normalizeToken))])
-	if (!tokens.every(token => known.has(normalizeToken(token)))) return false
+	// У знакомого слова в предложении может появиться определённый артикль.
+	if (!tokens.every(token => {
+		const plain = normalizeToken(token)
+		return known.has(plain) || (plain.startsWith('ال') && known.has(plain.slice(2)))
+	})) return false
 	return !words.some(item => item.introducedAt > order && containsTokens(tokens, displayTokens(item.ar)))
 }
 
@@ -85,19 +97,21 @@ function chooseSentence(plan: ContentPlan, word: PlannedWord, type: 'fill_gap' |
 	})
 	if (existing) return existing.id
 
-	const blocks = word.ar.trim().split(/\s+/)
-	let ru = word.ru
+	const context = contextByTarget.get(word.ar)
+	const blocks = context ? context.ar.replace('*', word.ar).split(' ') : word.ar.trim().split(/\s+/)
+	let ru = context?.ru ?? word.ru
 	if (blocks.length === 1 && demonstratives[word.ar_plain]) {
 		blocks.unshift(demonstratives[word.ar_plain])
 		ru = `Это ${word.ru}.`
 	}
 	if (blocks.length < 2) throw new Error(`Нет предложения для «${word.ar}»`)
-	const last = blocks.at(-1)!
+	const gapIndex = context ? context.ar.split(' ').findIndex(token => token.includes('*')) + word.ar.split(' ').length - 1 : blocks.length - 1
+	const last = blocks[gapIndex]
 	const tail = last.match(/[؟،,.!?…]+$/)?.[0] ?? ''
 	const answer = displayTokens(last).join(' ')
 	const sentence: PlannedSentence = {
 		id: plan.sentences.length + 1, level: word.level, topic: word.topic, ru,
-		arWithGap: type === 'fill_gap' ? `${blocks.slice(0, -1).join(' ')} ___${tail}` : blocks.join(' '),
+		arWithGap: type === 'fill_gap' ? blocks.map((block, index) => index === gapIndex ? `___${tail}` : block).join(' ') : blocks.join(' '),
 		answer: type === 'fill_gap' ? answer : blocks.join(' '), blocks, exercise: type
 	}
 	if (!sentenceUsesIntroducedWords(sentence, word, plan.words, order)) {
@@ -133,10 +147,14 @@ export function pickReviewWords(known: PlannedWord[], lastPracticed: Map<number,
 
 function buildNew(plan: ContentPlan, lesson: PlannedLesson, targets: PlannedWord[], reviews: PlannedWord[]) {
 	let reviewIndex = 0
+	let contextCount = 0
 	for (const [index, word] of targets.entries()) {
-		const types: IndividualType[] = displayTokens(word.ar).length > 1
-			? (index % 2 === 0 ? ['build_sentence', 'fill_gap', 'translate', 'choose_spelling'] : ['fill_gap', 'build_sentence', 'choose_spelling', 'translate'])
-			: (index % 2 === 0 ? ['translate', 'choose_spelling'] : ['choose_spelling', 'translate'])
+		const types: IndividualType[] = index % 2 === 0 ? ['translate', 'choose_spelling'] : ['choose_spelling', 'translate']
+		if (contextByTarget.has(word.ar) || displayTokens(word.ar).length > 1) {
+			const buildFirst = contextByTarget.has(word.ar) ? contextCount++ % 2 === 0 : index % 2 === 0
+			if (buildFirst) types.unshift('build_sentence', 'fill_gap')
+			else types.unshift('fill_gap', 'build_sentence')
+		}
 		addIndividual(plan, lesson, word, chooseType(lesson, word, types))
 		if (reviewIndex < Math.ceil((index + 1) * reviews.length / targets.length)) {
 			const review = reviews[reviewIndex++]
@@ -269,6 +287,12 @@ export function validateLessonPlan(plan: ContentPlan): string[] {
 	const errors: string[] = []
 	const byId = new Map(plan.words.map(word => [word.id, word]))
 	const bySentence = new Map(plan.sentences.map(sentence => [sentence.id, sentence]))
+	if (contextByTarget.size !== contexts.length) errors.push('Повторяются целевые слова во фразах')
+	for (const context of contexts) {
+		if (!plan.words.some(word => word.ar === context.target) || !context.ru || context.ar.split('*').length !== 2) {
+			errors.push(`Проверьте фразу для «${context.target}»`)
+		}
+	}
 	const fail = (lesson: PlannedLesson, message: string) => errors.push(`Урок ${lesson.orderNum} (${lesson.topic}, ${lesson.type}): ${message}`)
 	if (plan.lessons.length !== TOPICS.length * 7) errors.push('Ожидалось ровно семь уроков на каждую активную тему')
 	if (plan.words.length !== (wordsData as SourceWord[]).filter(word => TOPICS.some(topic => topic.slug === word.topic)).length) errors.push('При сборке потеряны слова активных тем')
@@ -304,6 +328,9 @@ export function validateLessonPlan(plan: ContentPlan): string[] {
 			}
 			if (exercises.at(-1)?.type !== 'match_pairs') fail(lesson, 'последнее упражнение должно соединять пары')
 			if (lesson.type === 'new') {
+				if (topicIndex >= 2 && (!individual.some(item => item.type === 'build_sentence') || !individual.some(item => item.type === 'fill_gap'))) {
+					fail(lesson, 'нужны сборка предложения и заполнение пропуска')
+				}
 				const count = newIds.size
 				const expectedCount = topic.slug === 'greetings' ? [5, 5, 4, 4][lesson.orderNum - topicIndex * 7 - 1] : undefined
 				if (expectedCount !== undefined ? count !== expectedCount : count < 5 || count > 8) fail(lesson, 'неверное количество новых слов')

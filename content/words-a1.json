@@ -1292,5 +1292,1005 @@
     "topic": "home",
     "pos": "noun",
     "source": "generated"
+  },
+  {
+    "ar": "خُبْزٌ",
+    "ar_plain": "خبز",
+    "ru": "хлеб",
+    "transcription": "хубз",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مَاءٌ",
+    "ar_plain": "ماء",
+    "ru": "вода",
+    "transcription": "ма́’",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "شَايٌ",
+    "ar_plain": "شاي",
+    "ru": "чай",
+    "transcription": "шай",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "قَهْوَةٌ",
+    "ar_plain": "قهوة",
+    "ru": "кофе",
+    "transcription": "кахва",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "جُبْنٌ",
+    "ar_plain": "جبن",
+    "ru": "сыр",
+    "transcription": "джубн",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "حَلِيبٌ",
+    "ar_plain": "حليب",
+    "ru": "молоко",
+    "transcription": "халиб",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "سُكَّرٌ",
+    "ar_plain": "سكر",
+    "ru": "сахар",
+    "transcription": "суккар",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مِلْحٌ",
+    "ar_plain": "ملح",
+    "ru": "соль",
+    "transcription": "мильх",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "أُرِيدُ",
+    "ar_plain": "أريد",
+    "ru": "я хочу",
+    "transcription": "уриду",
+    "level": "A1",
+    "topic": "food",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "أَشْرَبُ",
+    "ar_plain": "أشرب",
+    "ru": "я пью",
+    "transcription": "ашрабу",
+    "level": "A1",
+    "topic": "food",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "أَرُزٌّ",
+    "ar_plain": "أرز",
+    "ru": "рис",
+    "transcription": "арузз",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "دَجَاجٌ",
+    "ar_plain": "دجاج",
+    "ru": "курица",
+    "transcription": "даджадж",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "سَمَكٌ",
+    "ar_plain": "سمك",
+    "ru": "рыба",
+    "transcription": "самак",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "لَحْمٌ",
+    "ar_plain": "لحم",
+    "ru": "мясо",
+    "transcription": "ляхм",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "آكُلُ",
+    "ar_plain": "آكل",
+    "ru": "я ем",
+    "transcription": "акулю",
+    "level": "A1",
+    "topic": "food",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "تُفَّاحَةٌ",
+    "ar_plain": "تفاحة",
+    "ru": "яблоко",
+    "transcription": "туффаха",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مَوْزَةٌ",
+    "ar_plain": "موزة",
+    "ru": "банан",
+    "transcription": "мауза",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "بَيْضٌ",
+    "ar_plain": "بيض",
+    "ru": "яйца",
+    "transcription": "байд",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "فَطُورٌ",
+    "ar_plain": "فطور",
+    "ru": "завтрак",
+    "transcription": "фатур",
+    "level": "A1",
+    "topic": "food",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "لَذِيذٌ",
+    "ar_plain": "لذيذ",
+    "ru": "вкусный",
+    "transcription": "лязиз",
+    "level": "A1",
+    "topic": "food",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَبْيَضُ",
+    "ar_plain": "أبيض",
+    "ru": "белый",
+    "transcription": "абъяд",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَسْوَدُ",
+    "ar_plain": "أسود",
+    "ru": "чёрный",
+    "transcription": "асвад",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَحْمَرُ",
+    "ar_plain": "أحمر",
+    "ru": "красный",
+    "transcription": "ахмар",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَزْرَقُ",
+    "ar_plain": "أزرق",
+    "ru": "синий",
+    "transcription": "азрак",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَخْضَرُ",
+    "ar_plain": "أخضر",
+    "ru": "зелёный",
+    "transcription": "ахдар",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أَصْفَرُ",
+    "ar_plain": "أصفر",
+    "ru": "жёлтый",
+    "transcription": "асфар",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "بُنِّيٌّ",
+    "ar_plain": "بني",
+    "ru": "коричневый",
+    "transcription": "бунни",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "رَمَادِيٌّ",
+    "ar_plain": "رمادي",
+    "ru": "серый",
+    "transcription": "рамади",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "وَرْدِيٌّ",
+    "ar_plain": "وردي",
+    "ru": "розовый",
+    "transcription": "варди",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "بُرْتُقَالِيٌّ",
+    "ar_plain": "برتقالي",
+    "ru": "оранжевый",
+    "transcription": "буртукали",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "لَوْنٌ",
+    "ar_plain": "لون",
+    "ru": "цвет",
+    "transcription": "ляун",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "أَلْوَانٌ",
+    "ar_plain": "ألوان",
+    "ru": "цвета",
+    "transcription": "альван",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "فَاتِحٌ",
+    "ar_plain": "فاتح",
+    "ru": "светлый",
+    "transcription": "фатих",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "دَاكِنٌ",
+    "ar_plain": "داكن",
+    "ru": "тёмный",
+    "transcription": "дакин",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "بَنَفْسَجِيٌّ",
+    "ar_plain": "بنفسجي",
+    "ru": "фиолетовый",
+    "transcription": "банафсаджи",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "ذَهَبِيٌّ",
+    "ar_plain": "ذهبي",
+    "ru": "золотистый",
+    "transcription": "захаби",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "فِضِّيٌّ",
+    "ar_plain": "فضي",
+    "ru": "серебристый",
+    "transcription": "фидды",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "مُلَوَّنٌ",
+    "ar_plain": "ملون",
+    "ru": "разноцветный",
+    "transcription": "мулявван",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "أُحِبُّ",
+    "ar_plain": "أحب",
+    "ru": "я люблю",
+    "transcription": "ухиббу",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "مَا لَوْنُ",
+    "ar_plain": "ما لون",
+    "ru": "какого цвета",
+    "transcription": "ма ляуну",
+    "level": "A1",
+    "topic": "colors",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "قَمِيصٌ",
+    "ar_plain": "قميص",
+    "ru": "рубашка",
+    "transcription": "камис",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "بَنْطَالٌ",
+    "ar_plain": "بنطال",
+    "ru": "брюки",
+    "transcription": "банталь",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "فُسْتَانٌ",
+    "ar_plain": "فستان",
+    "ru": "платье",
+    "transcription": "фустан",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "حِذَاءٌ",
+    "ar_plain": "حذاء",
+    "ru": "обувь",
+    "transcription": "хиза’",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مَلَابِسُ",
+    "ar_plain": "ملابس",
+    "ru": "одежда",
+    "transcription": "малябис",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مِعْطَفٌ",
+    "ar_plain": "معطف",
+    "ru": "пальто",
+    "transcription": "ми‘таф",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "قُبَّعَةٌ",
+    "ar_plain": "قبعة",
+    "ru": "шапка",
+    "transcription": "кубба‘а",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "وِشَاحٌ",
+    "ar_plain": "وشاح",
+    "ru": "шарф",
+    "transcription": "вишах",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "جَوَارِبُ",
+    "ar_plain": "جوارب",
+    "ru": "носки",
+    "transcription": "джавариб",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "حِجَابٌ",
+    "ar_plain": "حجاب",
+    "ru": "хиджаб",
+    "transcription": "хиджаб",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "تَنُّورَةٌ",
+    "ar_plain": "تنورة",
+    "ru": "юбка",
+    "transcription": "таннура",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "سُتْرَةٌ",
+    "ar_plain": "سترة",
+    "ru": "куртка",
+    "transcription": "сутра",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "حِزَامٌ",
+    "ar_plain": "حزام",
+    "ru": "ремень",
+    "transcription": "хизам",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "جَيْبٌ",
+    "ar_plain": "جيب",
+    "ru": "карман",
+    "transcription": "джайб",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "نَظَّارَةٌ",
+    "ar_plain": "نظارة",
+    "ru": "очки",
+    "transcription": "наззара",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "أَلْبَسُ",
+    "ar_plain": "ألبس",
+    "ru": "я надеваю",
+    "transcription": "альбасу",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "مَقَاسٌ",
+    "ar_plain": "مقاس",
+    "ru": "размер одежды",
+    "transcription": "макас",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "صَغِيرٌ",
+    "ar_plain": "صغير",
+    "ru": "маленький",
+    "transcription": "сагир",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "كَبِيرٌ",
+    "ar_plain": "كبير",
+    "ru": "большой",
+    "transcription": "кабир",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "جَدِيدٌ",
+    "ar_plain": "جديد",
+    "ru": "новый",
+    "transcription": "джадид",
+    "level": "A1",
+    "topic": "clothes",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "بِكَمْ",
+    "ar_plain": "بكم",
+    "ru": "сколько стоит",
+    "transcription": "бикам",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "سُوقٌ",
+    "ar_plain": "سوق",
+    "ru": "рынок",
+    "transcription": "сук",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مَتْجَرٌ",
+    "ar_plain": "متجر",
+    "ru": "магазин",
+    "transcription": "матджар",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "سِعْرٌ",
+    "ar_plain": "سعر",
+    "ru": "цена",
+    "transcription": "си‘р",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "رِيَالٌ",
+    "ar_plain": "ريال",
+    "ru": "риал",
+    "transcription": "рияль",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "غَالٍ",
+    "ar_plain": "غال",
+    "ru": "дорогой",
+    "transcription": "гали",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "رَخِيصٌ",
+    "ar_plain": "رخيص",
+    "ru": "дешёвый",
+    "transcription": "рахис",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "خَصْمٌ",
+    "ar_plain": "خصم",
+    "ru": "скидка",
+    "transcription": "хасм",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "بَائِعٌ",
+    "ar_plain": "بائع",
+    "ru": "продавец",
+    "transcription": "ба’и‘",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "زَبُونٌ",
+    "ar_plain": "زبون",
+    "ru": "покупатель",
+    "transcription": "забун",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "أَشْتَرِي",
+    "ar_plain": "أشتري",
+    "ru": "я покупаю",
+    "transcription": "аштари",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "أَدْفَعُ",
+    "ar_plain": "أدفع",
+    "ru": "я плачу",
+    "transcription": "адфа‘у",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "verb",
+    "source": "curated"
+  },
+  {
+    "ar": "نَقْدًا",
+    "ar_plain": "نقدا",
+    "ru": "наличными",
+    "transcription": "накдан",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "بِالْبِطَاقَةِ",
+    "ar_plain": "بالبطاقة",
+    "ru": "картой",
+    "transcription": "биль-битака",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "نُقُودٌ",
+    "ar_plain": "نقود",
+    "ru": "деньги",
+    "transcription": "нукуд",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "كِيسٌ",
+    "ar_plain": "كيس",
+    "ru": "пакет",
+    "transcription": "кис",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "فَاتُورَةٌ",
+    "ar_plain": "فاتورة",
+    "ru": "счёт к оплате",
+    "transcription": "фатура",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مِحْفَظَةٌ",
+    "ar_plain": "محفظة",
+    "ru": "кошелёк",
+    "transcription": "михфаза",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "مَفْتُوحٌ",
+    "ar_plain": "مفتوح",
+    "ru": "открыт",
+    "transcription": "мафтух",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "مُغْلَقٌ",
+    "ar_plain": "مغلق",
+    "ru": "закрыт",
+    "transcription": "муглак",
+    "level": "A1",
+    "topic": "shop",
+    "pos": "adj",
+    "source": "curated"
+  },
+  {
+    "ar": "الْيَوْمَ",
+    "ar_plain": "اليوم",
+    "ru": "сегодня",
+    "transcription": "аль-яума",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "غَدًا",
+    "ar_plain": "غدا",
+    "ru": "завтра",
+    "transcription": "гадан",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "أَمْسِ",
+    "ar_plain": "أمس",
+    "ru": "вчера",
+    "transcription": "амси",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "يَوْمٌ",
+    "ar_plain": "يوم",
+    "ru": "день",
+    "transcription": "яум",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "أُسْبُوعٌ",
+    "ar_plain": "أسبوع",
+    "ru": "неделя",
+    "transcription": "усбу‘",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "السَّبْتُ",
+    "ar_plain": "السبت",
+    "ru": "суббота",
+    "transcription": "ас-сабт",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الْأَحَدُ",
+    "ar_plain": "الأحد",
+    "ru": "воскресенье",
+    "transcription": "аль-ахад",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الِاثْنَيْنِ",
+    "ar_plain": "الاثنين",
+    "ru": "понедельник",
+    "transcription": "аль-иснайн",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الثُّلَاثَاءُ",
+    "ar_plain": "الثلاثاء",
+    "ru": "вторник",
+    "transcription": "ас-суласа’",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الْأَرْبِعَاءُ",
+    "ar_plain": "الأربعاء",
+    "ru": "среда",
+    "transcription": "аль-арби‘а’",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الْخَمِيسُ",
+    "ar_plain": "الخميس",
+    "ru": "четверг",
+    "transcription": "аль-хамис",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "الْجُمُعَةُ",
+    "ar_plain": "الجمعة",
+    "ru": "пятница",
+    "transcription": "аль-джуму‘а",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "عُطْلَةٌ",
+    "ar_plain": "عطلة",
+    "ru": "выходной",
+    "transcription": "утля",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "صَبَاحًا",
+    "ar_plain": "صباحا",
+    "ru": "утром",
+    "transcription": "сабахан",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "مَسَاءً",
+    "ar_plain": "مساء",
+    "ru": "вечером",
+    "transcription": "маса’ан",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "الْآنَ",
+    "ar_plain": "الآن",
+    "ru": "сейчас",
+    "transcription": "аль-ан",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "مَتَى",
+    "ar_plain": "متى",
+    "ru": "когда",
+    "transcription": "мата",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "adv",
+    "source": "curated"
+  },
+  {
+    "ar": "وَقْتٌ",
+    "ar_plain": "وقت",
+    "ru": "время",
+    "transcription": "вакт",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "سَاعَةٌ",
+    "ar_plain": "ساعة",
+    "ru": "час",
+    "transcription": "са‘а",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
+  },
+  {
+    "ar": "دَقِيقَةٌ",
+    "ar_plain": "دقيقة",
+    "ru": "минута",
+    "transcription": "дакика",
+    "level": "A1",
+    "topic": "weekdays",
+    "pos": "noun",
+    "source": "curated"
   }
 ]
