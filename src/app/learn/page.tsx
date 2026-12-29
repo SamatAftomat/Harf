@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import BottomNav from '@/components/BottomNav'
 import Image from 'next/image'
 import { apiPost, getDeviceId } from '@/lib/client'
 import type { LessonType } from '@/lib/exercise-types'
@@ -57,7 +58,7 @@ export default function LearnMap() {
 		center(view, target)
 		const onScroll = () => {
 			const y = target.getBoundingClientRect().top - view.getBoundingClientRect().top + target.offsetHeight / 2
-			setDirection(y < 64 ? '↑' : y > view.clientHeight - 40 ? '↓' : '')
+			setDirection(y < 64 ? '↑' : y > view.clientHeight - 100 ? '↓' : '')
 		}
 		let previousHeight = view.clientHeight
 		const resize = new ResizeObserver(() => {
@@ -99,7 +100,6 @@ export default function LearnMap() {
 				<span aria-label="Серия">🔥 {stats.streak}</span>
 				<span>⭐ {stats.xp} XP</span>
 				<span aria-label="Кристаллы">💎 {stats.gems}</span>
-				<Link href="/profile" className="rounded-full bg-emerald-deep px-3 py-2 text-white">Профиль</Link>
 			</header>
 			<div ref={viewport} className="relative h-full overflow-y-auto overscroll-contain px-4 pb-[50dvh] pt-[max(80px,calc(50dvh-208px))]">
 				{Array.from(groups, ([topic, items], index) => {
@@ -170,12 +170,13 @@ export default function LearnMap() {
 			</div>
 			{direction && (
 				<button
-					className="absolute right-4 bottom-6 z-20 rounded-full bg-emerald-deep px-4 py-3 text-sm font-bold text-white shadow-lg"
+					className="absolute right-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-20 rounded-full bg-emerald-deep px-4 py-3 text-sm font-bold text-white shadow-lg"
 					onClick={() => center(viewport.current!, focusLesson.current!, true)}
 				>
 					{direction} {current ? 'К уроку' : 'К финалу'}
 				</button>
 			)}
+			<BottomNav active="learn" />
 		</main>
 	)
 }

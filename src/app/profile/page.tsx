@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import BottomNav from "@/components/BottomNav";
 import { getDeviceId, apiGet, apiPost } from "@/lib/client";
 
 type Stats = {
@@ -48,13 +48,9 @@ export default function Profile() {
   if (!stats) return null;
 
   return (
-    <main className="relative min-h-dvh px-5 py-8">
+    <main className="relative min-h-dvh px-5 pt-8 pb-[calc(112px+env(safe-area-inset-bottom))]">
       <div className="pattern pointer-events-none absolute inset-0" />
       <div className="relative z-10">
-        <Link href="/learn" className="text-sm text-muted">
-          ← К урокам
-        </Link>
-
         <div className="mt-6 flex flex-col items-center gap-3">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-deep text-3xl font-bold text-white shadow-md">
             С
@@ -94,6 +90,7 @@ export default function Profile() {
           Начать заново
         </button>
       </div>
+      <BottomNav active="profile" />
     </main>
   );
 }
