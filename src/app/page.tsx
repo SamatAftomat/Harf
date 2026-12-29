@@ -25,6 +25,10 @@ export default function Onboarding() {
   useEffect(() => {
     // Если уже есть прогресс — можно сразу на карту
     const id = getDeviceId();
+    if (localStorage.getItem("harf_map_visited")) {
+      router.replace("/learn");
+      return;
+    }
     apiGet<{ startLesson: number; completedLessons: number[] }>(
       `/api/stats?deviceId=${id}`
     )

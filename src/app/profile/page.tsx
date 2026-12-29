@@ -40,6 +40,7 @@ export default function Profile() {
   async function resetProgress() {
     if (!confirm("Сбросить весь прогресс и начать с первого урока?")) return;
     await apiPost("/api/session/reset", { deviceId: getDeviceId() });
+    localStorage.removeItem("harf_map_visited");
     setMsg("Прогресс сброшен. Можно начинать заново!");
     load();
   }
