@@ -1,23 +1,23 @@
 "use client";
 
-// Работа с device_id в localStorage. Никаких личных данных — только UUID.
-const KEY = "harf_device_id";
 
-export function getDeviceId(): string {
-  if (typeof window === "undefined") return "";
-  let id = localStorage.getItem(KEY);
-  if (!id) {
-    id =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `dev-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(KEY, id);
-  }
-  return id;
+let account = ''
+export function getLegacyId() {
+  return localStorage.getItem('harf_device_id')
+}
+export function setAccount(key: string) {
+  account = key
+}
+export function getDeviceId() {
+  return account
+}
+export function telegramHeaders() {
+  const app = (window as Window & { Telegram?: { WebApp?: { initData: string } } }).Telegram?.WebApp
+  return { 'x-telegram-init-data': app?.initData ?? '' }
 }
 
 export async function apiGet<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: telegramHeaders(), cache: "no-store" });
   if (!res.ok) throw new Error(`GET ${url} failed: ${res.status}`);
   return res.json();
 }
@@ -25,7 +25,7 @@ export async function apiGet<T>(url: string): Promise<T> {
 export async function apiPost<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...telegramHeaders(), "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));

@@ -1,21 +1,18 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from "next/server";
 import { buildLesson } from "@/lib/exercises";
-import { AttemptError, createAttempt, validDeviceId } from "@/lib/learning-attempts";
+import { AttemptError, createAttempt } from "@/lib/learning-attempts";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  const lessonId = Number(id);
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const deviceId = user.key
+  const lessonId = Number((await params).id)
   if (!Number.isSafeInteger(lessonId) || lessonId < 1) {
-    return NextResponse.json({ error: "bad id" }, { status: 400 });
-  }
-
-  // deviceId нужен, чтобы подмешать слова, которые пора повторить
-  const deviceId = req.nextUrl.searchParams.get("deviceId");
-  if (!validDeviceId(deviceId)) {
-    return NextResponse.json({ error: "deviceId required" }, { status: 400 });
+    return NextResponse.json({ error: "bad id" }, { status: 400 })
   }
   const data = await buildLesson(lessonId, deviceId);
   if (!data || data.exercises.length === 0) {

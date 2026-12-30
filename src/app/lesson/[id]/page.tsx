@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { getDeviceId, apiPost } from '@/lib/client'
+import { telegramHeaders, apiPost } from '@/lib/client'
 import Flashcards from '@/components/Flashcards'
 import TranslateExercise from '@/components/exercises/TranslateExercise'
 import FillGapExercise from '@/components/exercises/FillGapExercise'
@@ -49,8 +49,8 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 
 	useEffect(() => {
 		const controller = new AbortController()
-		fetch(`/api/lesson/${lessonId}?deviceId=${encodeURIComponent(getDeviceId())}`, {
-			signal: controller.signal, cache: 'no-store'
+		fetch(`/api/lesson/${lessonId}`, {
+			headers: telegramHeaders(), signal: controller.signal, cache: 'no-store'
 		})
 			.then(response => {
 				if (!response.ok) throw new Error('lesson load failed')
@@ -141,7 +141,7 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 		setRequestError('')
 		try {
 			const response = await apiPost<LessonResult>(`/api/lesson/${lessonId}/finish`, {
-				deviceId: getDeviceId(), attemptId, responses: responses.current
+				attemptId, responses: responses.current
 			})
 			setResult(response)
 		} catch {

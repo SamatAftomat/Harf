@@ -1,3 +1,4 @@
+import TelegramGate from "@/components/TelegramGate";
 import type { Metadata, Viewport } from "next";
 import { Manrope, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
@@ -33,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body className={`${manrope.variable} ${naskh.variable}`}>
-        <div className="mx-auto min-h-dvh max-w-[480px]">{children}</div>
+        <div className="mx-auto min-h-dvh max-w-[480px]"><TelegramGate>{children}</TelegramGate></div>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { getOrCreateStats } from '@/lib/session'
 import { db } from '@/db'
@@ -5,12 +6,9 @@ import { lessons, lessonItems } from '@/db/schema'
 import { asc, count } from 'drizzle-orm'
 
 export async function POST(req: NextRequest) {
-	const body = await req.json().catch(() => ({}))
-	const deviceId: string | undefined = body.deviceId
-
-	if (!deviceId) {
-		return NextResponse.json({ error: 'deviceId required' }, { status: 400 })
-	}
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const deviceId = user.key
 
 	const stats = await getOrCreateStats(deviceId)
 	const allLessons = await db
@@ -26,7 +24,6 @@ export async function POST(req: NextRequest) {
 	const hasContentMap = new Map(itemCounts.map(r => [r.lessonId, r.cnt > 0]))
 
 	return NextResponse.json({
-		deviceId,
 		stats: {
 			streak: stats.streak,
 			xp: stats.xp,

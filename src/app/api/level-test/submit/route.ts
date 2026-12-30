@@ -1,14 +1,16 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
 import { words } from '@/db/schema'
 import { ensureCurriculumSchema } from '@/db/curriculum-schema'
 import { buildOptions, shuffle, type StoredExercise } from '@/lib/exercises'
-import { AttemptError, createAttempt, finishPlacementAttempt, readAttemptKey, submitAttemptAnswer, validDeviceId } from '@/lib/learning-attempts'
+import { AttemptError, createAttempt, finishPlacementAttempt, readAttemptKey, submitAttemptAnswer } from '@/lib/learning-attempts'
 
 // Тест уровня: до восьми вопросов из разных тем, определяющих стартовый урок.
 export async function GET(req: NextRequest) {
-	const deviceId = req.nextUrl.searchParams.get('deviceId')
-	if (!validDeviceId(deviceId)) return NextResponse.json({ error: 'deviceId required' }, { status: 400 })
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const deviceId = user.key
 	await ensureCurriculumSchema(db)
 	const dictionary = await db.select().from(words)
 	const active = dictionary.filter(word => word.introducedAt !== null)
@@ -43,7 +45,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-	const body = (await req.json().catch(() => null)) ?? {}
+	const user = telegramUser(req)
+	if (!user) return unauthorized()
+	const body = { ...await req.json().catch(() => null), deviceId: user.key }
 	try {
 		const key = readAttemptKey(body, null)
 		if (body.action === 'answer') {

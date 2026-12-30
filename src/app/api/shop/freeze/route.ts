@@ -1,3 +1,4 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { userStats } from "@/db/schema";
@@ -8,12 +9,9 @@ const FREEZE_COST = 50;
 
 // Покупка заморозки стрика.
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { deviceId } = body as { deviceId: string };
-
-  if (!deviceId) {
-    return NextResponse.json({ error: "deviceId required" }, { status: 400 });
-  }
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const deviceId = user.key
 
   const stats = await getOrCreateStats(deviceId);
 

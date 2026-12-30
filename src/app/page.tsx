@@ -25,12 +25,12 @@ export default function Onboarding() {
   useEffect(() => {
     // Если уже есть прогресс — можно сразу на карту
     const id = getDeviceId();
-    if (localStorage.getItem("harf_map_visited")) {
+    if (localStorage.getItem(`harf_map_visited:${id}`)) {
       router.replace("/learn");
       return;
     }
     apiGet<{ startLesson: number; completedLessons: number[] }>(
-      `/api/stats?deviceId=${id}`
+      `/api/stats`
     )
       .then((s) => {
         if (s.completedLessons.length > 0) router.replace("/learn");
@@ -46,7 +46,7 @@ export default function Onboarding() {
     setError("");
     try {
       const res = await apiGet<{ attemptId: string; questions: Q[] }>(
-        `/api/level-test/submit?deviceId=${encodeURIComponent(getDeviceId())}`
+        `/api/level-test/submit`
       );
       if (!res.attemptId || !res.questions.length) throw new Error("no questions");
       setQuestions(res.questions);
@@ -67,7 +67,7 @@ export default function Onboarding() {
     setError("");
     try {
       const response = await apiPost<AnswerFeedback>("/api/level-test/submit", {
-        action: "answer", attemptId, deviceId: getDeviceId(),
+        action: "answer", attemptId,
         exerciseId: questions[idx].id, response: selected
       });
       setFeedback(response);
@@ -93,7 +93,7 @@ export default function Onboarding() {
     setError("");
     try {
       const res = await apiPost<{ startLesson: number }>("/api/level-test/submit", {
-        action: "finish", attemptId, deviceId: getDeviceId()
+        action: "finish", attemptId
       });
       setStartLesson(res.startLesson);
       setPhase("done");

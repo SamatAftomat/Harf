@@ -1,3 +1,4 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { learningAttempts, userStats, userProgress } from "@/db/schema";
@@ -5,14 +6,11 @@ import { eq } from "drizzle-orm";
 import { getOrCreateStats } from "@/lib/session";
 import { ensureAttemptStorage } from "@/lib/learning-attempts";
 
-// Полный сброс прогресса устройства (чтобы пройти заново без инкогнито).
+// Сбрасываем учебный прогресс текущего аккаунта.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const deviceId: string | undefined = body.deviceId;
-
-  if (!deviceId) {
-    return NextResponse.json({ error: "deviceId required" }, { status: 400 });
-  }
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const deviceId = user.key
 
   await ensureAttemptStorage();
   await db.transaction(async tx => {

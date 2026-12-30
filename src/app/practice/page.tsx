@@ -46,7 +46,7 @@ export default function Practice() {
 
 	useEffect(() => {
 		let active = true
-		apiPost<Word[]>('/api/practice', { deviceId: getDeviceId() }).then(data => {
+		apiPost<Word[]>('/api/practice', {}).then(data => {
 			if (!active) return
 			setWords(data.map(word => {
 				const saved = localStorage.getItem(storageKey(word))

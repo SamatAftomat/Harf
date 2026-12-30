@@ -1,3 +1,4 @@
+import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from "next/server";
 import { AttemptError, finishLessonAttempt, readAttemptKey } from "@/lib/learning-attempts";
 
@@ -11,7 +12,9 @@ export async function POST(
   if (!Number.isSafeInteger(lessonId) || lessonId < 1) {
     return NextResponse.json({ error: "bad id" }, { status: 400 });
   }
-  const body = (await req.json().catch(() => null)) ?? {};
+  const user = telegramUser(req)
+  if (!user) return unauthorized()
+  const body = { ...await req.json().catch(() => null), deviceId: user.key }
   try {
     const result = await finishLessonAttempt(readAttemptKey(body, lessonId), body.responses);
     return NextResponse.json(result);

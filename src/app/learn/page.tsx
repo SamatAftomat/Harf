@@ -39,11 +39,11 @@ export default function LearnMap() {
 
 	useEffect(() => {
 		let active = true
-		apiPost<Session>('/api/session/start', { deviceId: getDeviceId() })
+		apiPost<Session>('/api/session/start', {})
 			.then(data => {
 				if (!data.lessons.length) throw new Error()
 				if (active) {
-					localStorage.setItem('harf_map_visited', '1')
+					localStorage.setItem(`harf_map_visited:${getDeviceId()}`, '1')
 					setSession(data)
 				}
 			})

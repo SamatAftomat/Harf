@@ -181,7 +181,7 @@ export async function finishLessonAttempt(key: AttemptKey, responses?: unknown):
 			xp: stats.xp + xpGain, gems: stats.gems + gemGain, streak, freezeCount,
 			lastActivityDate: today(), completedLessons: JSON.stringify(completed)
 		}).where(eq(userStats.id, stats.id))
-		await tx.update(learningAttempts).set({ feedback: JSON.stringify(feedback), result: JSON.stringify(result) }).where(eq(learningAttempts.id, attempt.id))
+		await tx.update(learningAttempts).set({ feedback: JSON.stringify(feedback), result: JSON.stringify({ ...result, completedOn: today() }) }).where(eq(learningAttempts.id, attempt.id))
 		return result
 	})
 }
