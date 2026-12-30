@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { telegramHeaders, apiPost } from '@/lib/client'
+import Pronunciation from '@/components/Pronunciation'
+import { passages } from '@/lib/readings'
 import Flashcards from '@/components/Flashcards'
 import TranslateExercise from '@/components/exercises/TranslateExercise'
 import FillGapExercise from '@/components/exercises/FillGapExercise'
@@ -14,7 +16,7 @@ import { checkAnswer, checkPair, summarizeFeedback } from '@/lib/exercise-feedba
 import type { PracticeExercise, ExerciseResponse, FeedbackMap, LessonResult, LessonType, PairMove, SubmittedResponse } from '@/lib/exercise-types'
 
 
-type Lesson = { id: number; title: string; orderNum: number; type: LessonType }
+type Lesson = { topic: string; id: number; title: string; orderNum: number; type: LessonType }
 type Card = { wordId: number; ar: string; arPlain: string; ru: string; tr?: string }
 
 export default function LessonPage() {
@@ -297,11 +299,16 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 					</div>
 				</div>
 
+				{lesson && passages(lesson.topic) && <p className="text-center text-xs text-muted">Предварительный разбор · ожидает проверки преподавателем</p>}
 				<fieldset
 					key={current.id}
 					disabled={busy}
 					className="min-w-0 flex-1 animate-slide-up"
 				>
+					{lesson && !showCards && !passages(lesson.topic) && current.type === 'translate' && <Pronunciation text={current.promptAr} />}
+					{lesson && !showCards && !passages(lesson.topic) && currentFeedback?.correct && current.type !== 'match_pairs' && current.type !== 'translate' && (
+						<Pronunciation auto text={current.type === 'fill_gap' ? current.arWithGap.replace('___', current.answer) : current.answer} />
+					)}
 					{current.type === 'translate' && (
 						<TranslateExercise
 							promptAr={current.promptAr}
@@ -466,6 +473,8 @@ function LessonRun({ lessonId, onRepeat }: { lessonId: number; onRepeat: () => v
 							</div>
 							<Flashcards
 								cards={cards}
+								topic={lesson?.topic ?? ''}
+								order={lesson?.orderNum ?? 1}
 								onDone={() => {
 									setCardsIntroDone(true)
 									setShowCards(false)

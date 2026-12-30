@@ -104,21 +104,23 @@ export default function LearnMap() {
 			<div ref={viewport} className="relative h-full overflow-y-auto overscroll-contain px-4 pb-[50dvh] pt-[max(80px,calc(50dvh-208px))]">
 				{Array.from(groups, ([topic, items], index) => {
 					const count = items.filter(item => completed.has(item.id)).length
+					const reading = ['quran', 'fatiha', 'ikhlas'].includes(topic)
 					const title = items[0].title.split(' · ')[0]
 					return (
 						<section key={topic} aria-label={title} className="mb-20">
-							<div className="flex h-28 items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-deep to-emerald-dark px-5 text-white shadow-[0_5px_0_#10332b]">
+							<div className={`flex h-28 items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-deep to-emerald-dark px-5 text-white shadow-[0_5px_0_#10332b] ${reading ? "ring-2 ring-brass" : ""}`}>
 								<div className="min-w-0 flex-1">
 									<div className="flex items-center justify-between text-xs font-bold text-amber-200">
 										<span>Тема {index + 1} {count === items.length && '★'}</span>
 										<span>{count} / {items.length}</span>
 									</div>
-									<h2 className="my-2 text-lg font-extrabold">{title}</h2>
+									<h2 className="my-1 text-lg leading-tight font-extrabold">{title}</h2>
+									{reading && <p className="mb-1 text-[11px] text-amber-100">Предварительный разбор</p>}
 									<div className="h-2 overflow-hidden rounded-full bg-white/20">
 										<div className="h-full rounded-full bg-brass-light" style={{ width: `${100 * count / items.length}%` }} />
 									</div>
 								</div>
-								<Image src={`/topics/${topic}.webp`} width={92} height={92} unoptimized alt="" className="w-1/4 max-w-24" />
+								<Image src={reading ? '/badges/practice.webp' : topic === 'dialogues' ? '/topics/greetings.webp' : `/topics/${topic}.webp`} width={92} height={92} unoptimized alt="" className="w-1/4 max-w-24" />
 							</div>
 							<div className="relative mt-10">
 								{items.map((item, i) => {

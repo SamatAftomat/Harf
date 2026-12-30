@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Pronunciation from '@/components/Pronunciation'
 import BottomNav from '@/components/BottomNav'
 import TranslateExercise from '@/components/exercises/TranslateExercise'
 import { apiPost, getDeviceId } from '@/lib/client'
@@ -11,6 +12,7 @@ type Word = {
 	ar: string
 	ru: string
 	topic: string
+	reading: boolean
 	mistake: boolean
 	seen: string | null
 }
@@ -96,6 +98,7 @@ export default function Practice() {
 			</header>
 			{current ? (
 				<>
+					{current.word.reading && <p className="mb-2 text-xs text-muted">Предварительный разбор · ожидает проверки преподавателем</p>}
 					<TranslateExercise promptAr={current.word.ar} answer={current.word.ru} options={current.options}
 						selected={answer} checked={answer !== null} onSelect={select} />
 					<button className="btn-primary mt-6 w-full rounded-2xl bg-emerald-deep py-4 font-bold text-white disabled:opacity-40"
@@ -149,8 +152,10 @@ export default function Practice() {
 						{visible.map(word => (
 							<li key={word.id} className="flex items-center justify-between gap-4 py-3">
 								<span className="flex-1 text-sm">{word.ru}
+									{word.reading && <span className="block text-xs text-muted">Предварительный разбор</span>}
 									{word.mistake && <span className="block text-xs text-error">К повторению</span>}
 								</span>
+								{!word.reading && <Pronunciation compact text={word.ar} />}
 								<span lang="ar" className="ar max-w-1/2 text-right text-2xl text-emerald-dark">{word.ar}</span>
 							</li>
 						))}

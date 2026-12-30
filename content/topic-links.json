@@ -1,12 +1,52 @@
 {
   "greetings": [],
-  "polite": ["greetings"],
-  "numbers": ["greetings", "polite"],
-  "family": ["greetings", "numbers"],
-  "home": ["family", "numbers", "polite"],
-  "food": ["home", "polite", "family"],
-  "colors": ["home", "food"],
-  "clothes": ["colors", "family", "home"],
-  "shop": ["clothes", "food", "numbers", "polite"],
-  "weekdays": ["shop", "family", "numbers", "greetings"]
+  "polite": [
+    "greetings"
+  ],
+  "numbers": [
+    "greetings",
+    "polite"
+  ],
+  "family": [
+    "greetings",
+    "numbers"
+  ],
+  "home": [
+    "family",
+    "numbers",
+    "polite"
+  ],
+  "food": [
+    "home",
+    "polite",
+    "family"
+  ],
+  "colors": [
+    "home",
+    "food"
+  ],
+  "clothes": [
+    "colors",
+    "family",
+    "home"
+  ],
+  "shop": [
+    "clothes",
+    "food",
+    "numbers",
+    "polite"
+  ],
+  "weekdays": [
+    "shop",
+    "family",
+    "numbers",
+    "greetings"
+  ],
+  "dialogues": [
+    "home",
+    "numbers",
+    "food",
+    "shop",
+    "polite"
+  ]
 }

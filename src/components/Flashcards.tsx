@@ -1,5 +1,7 @@
 'use client'
 
+import Pronunciation from './Pronunciation'
+import { passages, passageText } from '@/lib/readings'
 import { useState } from 'react'
 
 // Флешкарты: знакомство с новыми словами урока перед упражнениями.
@@ -14,6 +16,8 @@ type Card = {
 
 type Props = {
 	cards: Card[]
+	topic: string
+	order: number
 	onDone: () => void
 }
 
@@ -35,12 +39,22 @@ function russianSizeClass(text: string) {
 	return 'text-lg'
 }
 
-export default function Flashcards({ cards, onDone }: Props) {
+const hints: Record<string, string[]> = {
+	numbers: ['كَمْ عُمْرُكَ؟ — Сколько тебе лет? Вопрос к мужчине. К женщине — كَمْ عُمْرُكِ؟', 'عُمْرِي — мой возраст. После этого слова можно назвать число.', 'عُمْرِي ثَمَانِيَةَ عَشَرَ عَامًا — Мне восемнадцать лет.'],
+	home: ['أَيْنَ تَسْكُنُ؟ — Где ты живёшь? أَسْكُنُ فِي قَازَانَ — Я живу в Казани.', 'فِي — в. Например, فِي الْبَيْتِ — в доме.'],
+	food: ['هَلْ عِنْدَكَ مَاءٌ؟ — У тебя есть вода?', 'أُرِيدُ — я хочу. أُرِيدُ مَاءً — я хочу воды.', 'آكُلُ — я ем. أُرِيدُ أَنْ آكُلَ — я хочу есть.'],
+	dialogues: ['أَيْنَ — где, مِنْ أَيْنَ — откуда. В ответ после فِي можно назвать город.', 'Мужчина скажет جَائِعٌ, а женщина — جَائِعَةٌ.', 'أَيْنَ — где, كَيْفَ — как. Так можно спросить о месте и о дороге.', 'لَا перед глаголом помогает выразить отрицание. أَفْهَمُ — понимаю, لَا أَفْهَمُ — не понимаю.']
+}
+
+export default function Flashcards({ cards, topic, order, onDone }: Props) {
 	const [i, setI] = useState(0)
 
 	if (cards.length === 0) return null
 
 	const card = cards[i]
+	const slot = (order - 1) % 7
+	const passage = passages(topic)?.[slot]
+	const note = hints[topic]?.[slot]
 	const isLast = i === cards.length - 1
 	const batchStart = Math.floor(i / 3) * 3
 	const batchEnd = Math.min(batchStart + 3, cards.length)
@@ -64,16 +78,17 @@ export default function Flashcards({ cards, onDone }: Props) {
 				</p>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto py-2">
+			<div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2">
 				<div
 					key={card.wordId}
-					className="animate-slide-up flex w-full max-w-full flex-col items-center gap-4 overflow-hidden rounded-3xl border-2 border-black/10 bg-card px-5 py-8 shadow-sm sm:px-6 sm:py-12"
+					className="animate-slide-up my-auto flex shrink-0 w-full max-w-full flex-col items-center gap-4 overflow-hidden rounded-3xl border-2 border-black/10 bg-card px-5 py-8 shadow-sm sm:px-6 sm:py-12"
 				>
 					<div
 						className={`ar w-full break-words text-center font-semibold leading-loose text-ink ${arabicSizeClass(card.ar)}`}
 					>
 						{card.ar}
 					</div>
+					{!passage && <Pronunciation text={card.ar} auto upcoming={cards.slice(i+1, i+3).map(item => item.ar)} />}
 					{card.tr && (
 						<div className="w-full break-words text-center text-sm text-muted">
 							{card.tr}
@@ -85,6 +100,13 @@ export default function Flashcards({ cards, onDone }: Props) {
 					>
 						{card.ru}
 					</div>
+					{passage && <div className="w-full rounded-2xl bg-sand p-3 text-center">
+						<p className="text-xs font-bold text-emerald-deep">Коран · {passage.ref}{passage.ref === '103:3' && ' · начало аята'}</p>
+						<p lang="ar" className="ar my-2 text-xl">{passageText(passage)}</p>
+						<p className="text-sm">{passage.meaning}</p>
+						<p className="mt-2 text-xs text-muted">Предварительный разбор · ожидает проверки преподавателем</p>
+					</div>}
+					{note && i === 0 && <p className="rounded-2xl bg-sand p-3 text-sm leading-7">{note}</p>}
 				</div>
 
 				<p className="mt-5 shrink-0 text-sm text-muted">

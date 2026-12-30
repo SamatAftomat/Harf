@@ -1,3 +1,4 @@
+import { passages } from '../src/lib/readings'
 import wordsData from '../content/words-a1.json'
 import sentencesData from '../content/sentences-a1.json'
 import contexts from '../content/contexts-a1.json'
@@ -9,14 +10,18 @@ import type { LessonType } from '../src/lib/exercise-types'
 export const TOPICS = [
 	{ slug: 'greetings', title: 'Знакомство' },
 	{ slug: 'polite', title: 'Вежливость' },
-	{ slug: 'numbers', title: 'Числа' },
+	{ slug: 'numbers', title: 'Числа и возраст' },
+	{ slug: 'quran', title: 'Коран. Первые слова' },
+	{ slug: 'home', title: 'Дом и место проживания' },
 	{ slug: 'family', title: 'Семья' },
-	{ slug: 'home', title: 'Дом' },
-	{ slug: 'food', title: 'Еда' },
-	{ slug: 'colors', title: 'Цвета' },
+	{ slug: 'food', title: 'Еда и напитки' },
+	{ slug: 'fatiha', title: 'Коран. Аль-Фатиха' },
+	{ slug: 'colors', title: 'Цвета и описания' },
 	{ slug: 'clothes', title: 'Одежда' },
-	{ slug: 'shop', title: 'Магазин' },
-	{ slug: 'weekdays', title: 'Дни недели' }
+	{ slug: 'shop', title: 'Магазин и покупки' },
+	{ slug: 'ikhlas', title: 'Коран. Аль-Ихляс' },
+	{ slug: 'weekdays', title: 'Время и дни недели' },
+	{ slug: 'dialogues', title: 'Повседневные диалоги' }
 ] as const
 
 export type IndividualType = 'translate' | 'choose_spelling' | 'fill_gap' | 'build_sentence'
@@ -84,7 +89,7 @@ export function sentenceUsesIntroducedWords(sentence: PlannedSentence, word: Pla
 		const plain = normalizeToken(token)
 		return known.has(plain) || (plain.startsWith('ال') && known.has(plain.slice(2)))
 	})) return false
-	return !words.some(item => item.introducedAt > order && containsTokens(tokens, displayTokens(item.ar)))
+	return !words.some(item => !passages(item.topic) && item.introducedAt > order && containsTokens(tokens, displayTokens(item.ar)))
 }
 
 function chooseSentence(plan: ContentPlan, word: PlannedWord, type: 'fill_gap' | 'build_sentence', order: number) {
@@ -234,6 +239,29 @@ function buildTopicRevision(plan: ContentPlan, topicWords: PlannedWord[], review
 	buildRevision(plan, master, masterTotal, [...masterWords, ...oldWords], masterPairs, masterAnchors)
 }
 
+// Разбираем значения в контексте. Порядок слов в аятах сохраняется.
+function buildReading(lesson: PlannedLesson, words: PlannedWord[]) {
+	const known = words.filter(word => word.introducedAt <= lesson.orderNum)
+	if (lesson.type === 'pairs') {
+		const rounds = Math.ceil(known.length / 6)
+		for (let i = 0; i < rounds; i++) addPairs(lesson, known.filter((_, index) => index % rounds === i))
+		return
+	}
+	const targets = lesson.type === 'new'
+		? known.filter(word => word.introducedAt === lesson.orderNum)
+		: known.filter((_, index) => index % 2 === (lesson.type === 'review' ? 0 : 1))
+	const practice = [...targets]
+	for (const word of known) {
+		if (practice.length >= 5) break
+		if (!practice.includes(word)) practice.push(word)
+	}
+	for (const [index, word] of practice.entries()) {
+		const type = (index + (lesson.type === 'master' ? 1 : 0)) % 2 === 0 ? 'translate' : 'choose_spelling'
+		lesson.exercises.push({ type, wordIds: [word.id], orderInLesson: index + 1 })
+	}
+	addPairs(lesson, practice.slice(-6))
+}
+
 export function buildContentPlan(): ContentPlan {
 	const plan: ContentPlan = {
 		words: [],
@@ -265,16 +293,19 @@ export function buildContentPlan(): ContentPlan {
 		for (let slot = 1; slot <= 4; slot++) {
 			const lesson = makeLesson(slot, 'new', String(slot))
 			const targets = topicWords.filter(word => word.introducedAt === lesson.orderNum)
-			const reviews = pickReviewWords(plan.words.filter(word => word.introducedAt < lesson.orderNum), lastPracticed)
-			buildNew(plan, lesson, targets, reviews)
+			const reviews = pickReviewWords(plan.words.filter(word => !passages(word.topic) && word.introducedAt < lesson.orderNum), lastPracticed)
+			if (passages(topic.slug)) buildReading(lesson, topicWords)
+			else buildNew(plan, lesson, targets, reviews)
 			plan.lessons.push(lesson)
 			for (const exercise of lesson.exercises) for (const id of exercise.wordIds) lastPracticed.set(id, lesson.orderNum)
 		}
 		const review = makeLesson(5, 'review', 'Закрепление')
 		const pairs = makeLesson(6, 'pairs', 'Соедини пары')
 		const master = makeLesson(7, 'master', 'Мастер-тест')
-		const oldWords = pickMasterOldWords(plan, topic.slug, start, topicWords.length > 24 ? 6 : 4)
-		buildTopicRevision(plan, topicWords, review, pairs, master, oldWords)
+		const oldWords = passages(topic.slug) ? [] : pickMasterOldWords(plan, topic.slug, start, topicWords.length > 24 ? 6 : 4)
+		if (passages(topic.slug)) {
+			for (const lesson of [review, pairs, master]) buildReading(lesson, topicWords)
+		} else buildTopicRevision(plan, topicWords, review, pairs, master, oldWords)
 		plan.lessons.push(review, pairs, master)
 		for (const lesson of [review, pairs, master]) {
 			for (const exercise of lesson.exercises) for (const id of exercise.wordIds) lastPracticed.set(id, lesson.orderNum)
@@ -303,6 +334,16 @@ export function validateLessonPlan(plan: ContentPlan): string[] {
 		if (topicLessons.length !== 7 || topicLessons.some((lesson, index) => lesson.type !== expectedTypes[index] || lesson.orderNum !== topicIndex * 7 + index + 1)) {
 			errors.push(`Тема ${topic.slug}: нарушена структура семи уроков`)
 		}
+		const sections = passages(topic.slug)
+		if (sections) {
+			if (sections.length !== 4) errors.push('Ожидалось четыре отрывка для ' + topic.slug)
+			sections.forEach((section, index) => {
+				const targets = plan.words.filter(word => word.introducedAt === topicIndex * 7 + index + 1)
+				if (targets.length !== section.parts.length || targets.some((word, i) => word.ar !== section.parts[i].ar || word.ru !== section.parts[i].ru)) {
+					errors.push('Словарь не соответствует разбору ' + section.ref)
+				}
+			})
+		}
 		const jointCoverage = new Set<number>()
 		for (const lesson of topicLessons) {
 			const exercises = lesson.exercises
@@ -327,6 +368,13 @@ export function validateLessonPlan(plan: ContentPlan): string[] {
 				if (individual[index].type === individual[index - 1].type || individual[index].wordIds[0] === individual[index - 1].wordIds[0]) fail(lesson, 'два соседних задания одного типа или на одно слово')
 			}
 			if (exercises.at(-1)?.type !== 'match_pairs') fail(lesson, 'последнее упражнение должно соединять пары')
+			if (passages(topic.slug)) {
+				if (oldTargetIds.size || individual.some(item => !['translate', 'choose_spelling'].includes(item.type))) fail(lesson, 'некорректный разбор аята')
+				if (lesson.type === 'new' && (!newIds.size || [...newIds].some(id => !targetIds.includes(id)))) fail(lesson, 'пропущены слова аята')
+				if (lesson.type === 'pairs' && (individual.length || new Set(targetIds).size !== topicIds.size || targetIds.length !== topicIds.size)) fail(lesson, 'проверьте пары аята')
+				if (lesson.type === 'review' || lesson.type === 'master') targetIds.forEach(id => jointCoverage.add(id))
+				continue
+			}
 			if (lesson.type === 'new') {
 				if (topicIndex >= 2 && (!individual.some(item => item.type === 'build_sentence') || !individual.some(item => item.type === 'fill_gap'))) {
 					fail(lesson, 'нужны сборка предложения и заполнение пропуска')

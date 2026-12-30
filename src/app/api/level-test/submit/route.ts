@@ -1,3 +1,4 @@
+import { passages } from '@/lib/readings'
 import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   const deviceId = user.key
 	await ensureCurriculumSchema(db)
 	const dictionary = await db.select().from(words)
-	const active = dictionary.filter(word => word.introducedAt !== null)
+	const active = dictionary.filter(word => word.introducedAt !== null && !passages(word.topic))
 	const allWords = active.length ? active : dictionary
 	const byTopic = new Map<string, typeof allWords>()
 	for (const word of allWords) {

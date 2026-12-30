@@ -16,7 +16,7 @@ function chunk<T>(values: T[], size = 80): T[][] {
 }
 
 // Урок определяется темой, типом и порядковым номером внутри этого типа.
-function lessonKeys(rows: LessonRow[]) {
+function lessonKeys(rows: Pick<LessonRow, 'id' | 'topic' | 'type' | 'orderNum'>[]) {
 	const counters = new Map<string, number>()
 	const keyById = new Map<number, string>()
 	for (const lesson of [...rows].sort((a, b) => a.orderNum - b.orderNum)) {
@@ -65,7 +65,8 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 		const oldKeys = lessonKeys(oldLessons)
 		const oldIntroduced = oldIntroductions(oldLessons, oldItems, oldWords)
 		// При добавлении тем в конец курса сохраняем ссылки, попытки и прогресс без переноса.
-		const previousByOrder = new Map(oldLessons.map(lesson => [lesson.orderNum, lesson]))
+		const previousIds = new Map([...oldKeys].map(([id, key]) => [key, id]))
+		const keysByOrder = lessonKeys(plan.lessons.map(lesson => ({ ...lesson, id: lesson.orderNum })))
 		const extendsCourse = oldLessons.length > 0 && oldLessons.every(previous => {
 			const next = plan.lessons[previous.orderNum - 1]
 			if (next?.topic !== previous.topic || next.type !== previous.type) return false
@@ -114,8 +115,9 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 				answer: sentence.answer, blocks: JSON.stringify(sentence.blocks)
 			})))
 		}
+		let nextLessonId = Math.max(0, ...oldLessons.map(lesson => lesson.id)) + 1
 		const insertedLessons = await tx.insert(lessons).values(plan.lessons.map(lesson => ({
-			id: extendsCourse ? previousByOrder.get(lesson.orderNum)?.id : undefined,
+			id: previousIds.get(keysByOrder.get(lesson.orderNum)!) ?? nextLessonId++,
 			level: 'A1', orderNum: lesson.orderNum, topic: lesson.topic, type: lesson.type, title: lesson.title
 		}))).returning()
 		const lessonByOrder = new Map(insertedLessons.map(lesson => [lesson.orderNum, lesson]))
@@ -140,7 +142,7 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 
 		// Старый номер урока больше не равен новому. Засчитываем новый урок
 		// только когда все его новые слова уже изучались в завершённых уроках.
-		const statsUpdates = oldStats.map(stats => {
+		const statsUpdates = oldStats.flatMap(stats => {
 			const completedIds = new Set(JSON.parse(stats.completedLessons) as number[])
 			const learnedWords = new Set([...completedIds].flatMap(id => oldIntroduced.get(id) ?? []))
 			const completedKeys = new Set([...completedIds].map(id => oldKeys.get(id)).filter(Boolean))
@@ -154,7 +156,8 @@ export async function seedContent(database: Database, plan: ContentPlan = buildC
 					plan.words.filter(word => word.topic === lesson.topic).every(word => learnedWords.has(word.ar))
 			}).map(lesson => lesson.id)
 			const startLesson = oldOrderToNewOrder.get(stats.startLesson) ?? 1
-			return { ...stats, completedLessons: JSON.stringify(completed), startLesson }
+			if (startLesson === stats.startLesson && completed.length === completedIds.size && completed.every(id => completedIds.has(id))) return []
+			return [{ ...stats, completedLessons: JSON.stringify(completed), startLesson }]
 		})
 		for (const batch of chunk(statsUpdates)) {
 			await tx.insert(userStats).values(batch).onConflictDoUpdate({

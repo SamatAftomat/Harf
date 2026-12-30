@@ -1,3 +1,4 @@
+import { passages } from './readings'
 import { db } from '@/db'
 import { words, sentences, lessonItems, lessons } from '@/db/schema'
 import { asc, eq, inArray, lte } from 'drizzle-orm'
@@ -148,12 +149,13 @@ async function buildPlannedLesson(
 	lesson: LessonRow, items: ItemRow[], allWords: WordRow[], wordById: Map<number, WordRow>,
 	sentenceById: Map<number, SentenceRow>, deviceId?: string
 ) {
-	const introduced = allWords.filter(word => word.introducedAt !== null && word.introducedAt <= lesson.orderNum)
+	const reading = passages(lesson.topic)
+	const introduced = allWords.filter(word => (reading ? word.topic === lesson.topic : !passages(word.topic)) && word.introducedAt !== null && word.introducedAt <= lesson.orderNum)
 	const older = introduced.filter(word => word.introducedAt! < lesson.orderNum)
 	const olderIds = new Set(older.map(word => word.id))
 	const itemWords = orderedWords(items, wordById)
 	const newWords = lesson.type === 'new' ? itemWords.filter(word => word.introducedAt === lesson.orderNum) : []
-	const reviewRows = lesson.type === 'new'
+	const reviewRows = !reading && lesson.type === 'new'
 		? items.filter(item => item.exerciseType !== 'match_pairs' && item.wordId !== null && olderIds.has(item.wordId))
 		: []
 	const due = deviceId && reviewRows.length > 0

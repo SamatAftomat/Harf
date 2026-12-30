@@ -2292,5 +2292,645 @@
     "topic": "weekdays",
     "pos": "noun",
     "source": "curated"
+  },
+  {
+    "ar": "وَالْعَصْرِ",
+    "ar_plain": "والعصر",
+    "ru": "клянусь временем",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:1–2",
+    "lesson": 1
+  },
+  {
+    "ar": "إِنَّ",
+    "ar_plain": "إن",
+    "ru": "поистине",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:1–2",
+    "lesson": 1
+  },
+  {
+    "ar": "الْإِنْسَانَ",
+    "ar_plain": "الإنسان",
+    "ru": "человек",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:1–2",
+    "lesson": 1
+  },
+  {
+    "ar": "لَفِي خُسْرٍ",
+    "ar_plain": "لفي خسر",
+    "ru": "несомненно, в убытке",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:1–2",
+    "lesson": 1
+  },
+  {
+    "ar": "إِلَّا",
+    "ar_plain": "إلا",
+    "ru": "кроме",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:3",
+    "lesson": 2
+  },
+  {
+    "ar": "الَّذِينَ",
+    "ar_plain": "الذين",
+    "ru": "те, кто",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:3",
+    "lesson": 2
+  },
+  {
+    "ar": "آمَنُوا",
+    "ar_plain": "آمنوا",
+    "ru": "уверовали",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:3",
+    "lesson": 2
+  },
+  {
+    "ar": "وَعَمِلُوا",
+    "ar_plain": "وعملوا",
+    "ru": "и совершали",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:3",
+    "lesson": 2
+  },
+  {
+    "ar": "الصَّالِحَاتِ",
+    "ar_plain": "الصالحات",
+    "ru": "праведные дела",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 103:3",
+    "lesson": 2
+  },
+  {
+    "ar": "إِنَّا",
+    "ar_plain": "إنا",
+    "ru": "поистине, Мы",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:1",
+    "lesson": 3
+  },
+  {
+    "ar": "أَعْطَيْنَاكَ",
+    "ar_plain": "أعطيناك",
+    "ru": "даровали тебе",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:1",
+    "lesson": 3
+  },
+  {
+    "ar": "الْكَوْثَرَ",
+    "ar_plain": "الكوثر",
+    "ru": "аль-Каусар",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:1",
+    "lesson": 3
+  },
+  {
+    "ar": "فَصَلِّ",
+    "ar_plain": "فصل",
+    "ru": "так совершай молитву",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:2",
+    "lesson": 4
+  },
+  {
+    "ar": "لِرَبِّكَ",
+    "ar_plain": "لربك",
+    "ru": "ради твоего Господа",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:2",
+    "lesson": 4
+  },
+  {
+    "ar": "وَانْحَرْ",
+    "ar_plain": "وانحر",
+    "ru": "и приноси жертву",
+    "level": "A1",
+    "topic": "quran",
+    "pos": "phrase",
+    "source": "Quran 108:2",
+    "lesson": 4
+  },
+  {
+    "ar": "بِسْمِ",
+    "ar_plain": "بسم",
+    "ru": "во имя",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:1",
+    "lesson": 1
+  },
+  {
+    "ar": "اللَّهِ",
+    "ar_plain": "الله",
+    "ru": "Аллаха",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:1",
+    "lesson": 1
+  },
+  {
+    "ar": "الرَّحْمَٰنِ",
+    "ar_plain": "الرحمن",
+    "ru": "Милостивого",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:1",
+    "lesson": 1
+  },
+  {
+    "ar": "الرَّحِيمِ",
+    "ar_plain": "الرحيم",
+    "ru": "Милующего",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:1",
+    "lesson": 1
+  },
+  {
+    "ar": "الْحَمْدُ",
+    "ar_plain": "الحمد",
+    "ru": "вся хвала",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "لِلَّهِ",
+    "ar_plain": "لله",
+    "ru": "Аллаху",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "رَبِّ",
+    "ar_plain": "رب",
+    "ru": "Господу",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "الْعَالَمِينَ",
+    "ar_plain": "العالمين",
+    "ru": "миров",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "الرَّحْمَٰنِ الرَّحِيمِ",
+    "ar_plain": "الرحمن الرحيم",
+    "ru": "Милостивому, Милующему",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "مَالِكِ",
+    "ar_plain": "مالك",
+    "ru": "Властелину",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "يَوْمِ الدِّينِ",
+    "ar_plain": "يوم الدين",
+    "ru": "Дня воздаяния",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:2–4",
+    "lesson": 2
+  },
+  {
+    "ar": "إِيَّاكَ",
+    "ar_plain": "إياك",
+    "ru": "Тебе одному",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:5",
+    "lesson": 3
+  },
+  {
+    "ar": "نَعْبُدُ",
+    "ar_plain": "نعبد",
+    "ru": "мы поклоняемся",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:5",
+    "lesson": 3
+  },
+  {
+    "ar": "وَإِيَّاكَ نَسْتَعِينُ",
+    "ar_plain": "وإياك نستعين",
+    "ru": "и Тебя одного просим о помощи",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:5",
+    "lesson": 3
+  },
+  {
+    "ar": "اهْدِنَا",
+    "ar_plain": "اهدنا",
+    "ru": "веди нас",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "الصِّرَاطَ",
+    "ar_plain": "الصراط",
+    "ru": "путём",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "الْمُسْتَقِيمَ",
+    "ar_plain": "المستقيم",
+    "ru": "прямым",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "صِرَاطَ الَّذِينَ",
+    "ar_plain": "صراط الذين",
+    "ru": "путём тех, кого",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "أَنْعَمْتَ عَلَيْهِمْ",
+    "ar_plain": "أنعمت عليهم",
+    "ru": "Ты облагодетельствовал",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ",
+    "ar_plain": "غير المغضوب عليهم",
+    "ru": "не тех, на кого пал гнев",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "وَلَا الضَّالِّينَ",
+    "ar_plain": "ولا الضالين",
+    "ru": "и не заблудших",
+    "level": "A1",
+    "topic": "fatiha",
+    "pos": "phrase",
+    "source": "Quran 1:6–7",
+    "lesson": 4
+  },
+  {
+    "ar": "قُلْ",
+    "ar_plain": "قل",
+    "ru": "скажи",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:1",
+    "lesson": 1
+  },
+  {
+    "ar": "هُوَ",
+    "ar_plain": "هو",
+    "ru": "Он",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:1",
+    "lesson": 1
+  },
+  {
+    "ar": "اللَّهُ",
+    "ar_plain": "الله",
+    "ru": "Аллах",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:1",
+    "lesson": 1
+  },
+  {
+    "ar": "أَحَدٌ",
+    "ar_plain": "أحد",
+    "ru": "Единый",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:1",
+    "lesson": 1
+  },
+  {
+    "ar": "الصَّمَدُ",
+    "ar_plain": "الصمد",
+    "ru": "Тот, в Ком все нуждаются",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:2",
+    "lesson": 2
+  },
+  {
+    "ar": "لَمْ يَلِدْ",
+    "ar_plain": "لم يلد",
+    "ru": "Он не родил",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:3",
+    "lesson": 3
+  },
+  {
+    "ar": "وَلَمْ يُولَدْ",
+    "ar_plain": "ولم يولد",
+    "ru": "и не был рождён",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:3",
+    "lesson": 3
+  },
+  {
+    "ar": "وَلَمْ يَكُنْ",
+    "ar_plain": "ولم يكن",
+    "ru": "и не было",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:4",
+    "lesson": 4
+  },
+  {
+    "ar": "لَهُ",
+    "ar_plain": "له",
+    "ru": "Ему",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:4",
+    "lesson": 4
+  },
+  {
+    "ar": "كُفُوًا أَحَدٌ",
+    "ar_plain": "كفوا أحد",
+    "ru": "никого равного",
+    "level": "A1",
+    "topic": "ikhlas",
+    "pos": "phrase",
+    "source": "Quran 112:4",
+    "lesson": 4
+  },
+  {
+    "ar": "مِنْ أَيْنَ أَنْتَ؟",
+    "ar_plain": "من أين أنت",
+    "ru": "Откуда ты? (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَنَا مِنْ رُوسِيَا",
+    "ar_plain": "أنا من روسيا",
+    "ru": "Я из России",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَيْنَ تَسْكُنُ؟",
+    "ar_plain": "أين تسكن",
+    "ru": "Где ты живёшь? (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَسْكُنُ فِي مَدِينَةِ قَازَانَ",
+    "ar_plain": "أسكن في مدينة قازان",
+    "ru": "Я живу в Казани",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "كَمْ عُمْرُكَ؟",
+    "ar_plain": "كم عمرك",
+    "ru": "Сколько тебе лет? (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَنَا جَائِعٌ",
+    "ar_plain": "أنا جائع",
+    "ru": "Я голоден",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَنَا جَائِعَةٌ",
+    "ar_plain": "أنا جائعة",
+    "ru": "Я голодна",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أُرِيدُ أَنْ آكُلَ",
+    "ar_plain": "أريد أن آكل",
+    "ru": "Я хочу есть",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "مَاذَا تُرِيدُ؟",
+    "ar_plain": "ماذا تريد",
+    "ru": "Чего ты хочешь? (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أُرِيدُ مَاءً",
+    "ar_plain": "أريد ماء",
+    "ru": "Я хочу воды",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَيْنَ الْمَسْجِدُ؟",
+    "ar_plain": "أين المسجد",
+    "ru": "Где мечеть?",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "الْمَسْجِدُ قَرِيبٌ",
+    "ar_plain": "المسجد قريب",
+    "ru": "Мечеть близко",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "كَيْفَ أَذْهَبُ إِلَى السُّوقِ؟",
+    "ar_plain": "كيف أذهب إلى السوق",
+    "ru": "Как мне добраться до рынка?",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "اِذْهَبْ مُبَاشَرَةً",
+    "ar_plain": "اذهب مباشرة",
+    "ru": "Иди прямо (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "اِنْعَطِفْ يَمِينًا",
+    "ar_plain": "انعطف يمينا",
+    "ru": "Поверни направо (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "هَلْ تَتَكَلَّمُ الْعَرَبِيَّةَ؟",
+    "ar_plain": "هل تتكلم العربية",
+    "ru": "Ты говоришь по-арабски? (к мужчине)",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَتَكَلَّمُ قَلِيلًا",
+    "ar_plain": "أتكلم قليلا",
+    "ru": "Я немного говорю",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "لَا أَفْهَمُ",
+    "ar_plain": "لا أفهم",
+    "ru": "Я не понимаю",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "تَكَلَّمْ بِبُطْءٍ مِنْ فَضْلِكَ",
+    "ar_plain": "تكلم ببطء من فضلك",
+    "ru": "Говори медленно, пожалуйста",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
+  },
+  {
+    "ar": "أَعِدْ مِنْ فَضْلِكَ",
+    "ar_plain": "أعد من فضلك",
+    "ru": "Повтори, пожалуйста",
+    "level": "A1",
+    "topic": "dialogues",
+    "pos": "phrase",
+    "source": "curated"
   }
 ]

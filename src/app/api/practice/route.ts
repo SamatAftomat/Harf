@@ -1,3 +1,4 @@
+import { passages } from '@/lib/readings'
 import { telegramUser, unauthorized } from '@/lib/telegram-auth'
 import { db } from '@/db'
 import { lessons, userProgress, userStats, words } from '@/db/schema'
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
 	const ids: number[] = JSON.parse(stats.completedLessons)
 	if (!ids.length) return Response.json([])
 	const rows = await db.select({
-		id: words.id, ar: words.ar, ru: words.ru, topic: lessons.title,
+		id: words.id, ar: words.ar, ru: words.ru, topic: lessons.title, slug: words.topic,
 		stage: userProgress.reviewStage, lapses: userProgress.lapses, seen: userProgress.lastSeenAt
 	}).from(words)
 		.innerJoin(lessons, eq(lessons.orderNum, words.introducedAt))
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 		if (seenIds.has(row.id)) return []
 		seenIds.add(row.id)
 		return [{
-			id: row.id, ar: row.ar, ru: row.ru, topic: row.topic.split(' · ')[0],
+			reading: Boolean(passages(row.slug)), id: row.id, ar: row.ar, ru: row.ru, topic: row.topic.split(' · ')[0],
 			mistake: row.stage === 0 && Boolean(row.lapses), seen: row.seen
 		}]
 	}))
