@@ -40,11 +40,19 @@ function hasVoice() {
 	return Boolean(hamed())
 }
 
+// Готовые записи работают и в WebView без системного синтеза речи.
+const recorded = () => true
+const noSubscription = () => () => {}
+
 type Props = { text: string; auto?: boolean; compact?: boolean; upcoming?: string[] }
 
 export default function Pronunciation({ text, auto, compact, upcoming }: Props) {
-	const voiceAvailable = useSyncExternalStore(subscribe, hasVoice, () => false)
-	const available = voiceAvailable || Boolean(recordings[text.normalize('NFC')])
+	const hasClip = Boolean(recordings[text.normalize('NFC')])
+	const available = useSyncExternalStore(
+		hasClip ? noSubscription : subscribe,
+		hasClip ? recorded : hasVoice,
+		() => hasClip
+	)
 	const owned = useRef<HTMLAudioElement | SpeechSynthesisUtterance | null>(null)
 	const [notice, setNotice] = useState('')
 	const [muted, setMuted] = useState(false)
@@ -54,28 +62,34 @@ export default function Pronunciation({ text, auto, compact, upcoming }: Props) 
 	}, [upcoming])
 
 	useEffect(() => {
+		setNotice('')
 		if (!available) return
 		const disabled = localStorage.getItem('harf_mute') === '1'
 		setMuted(disabled)
-		setNotice('')
-		if (auto && !disabled) owned.current = play(text, 1, () => {})
+		if (auto && !disabled) owned.current = play(text, 1, () => setNotice('Нажми 🔊 для воспроизведения.'))
 		return () => {
 			if (active === owned.current) stop()
 		}
 	}, [text, auto, available])
 
-	if (!available) return null
-
 	function listen(speed: number) {
+		if (!hasClip && !hamed()) {
+			setNotice(!window.speechSynthesis
+				? 'В этом окне Telegram недоступен синтез речи.'
+				: 'Устройство не предоставляет голос Хамеда для арабского языка.')
+			return
+		}
 		setNotice('')
 		owned.current = play(text, speed, () => setNotice('Не удалось воспроизвести звук.'))
 	}
 
 	return (
 		<div className="flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-deep">
-			<button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label="Прослушать" onClick={() => listen(1)}>🔊</button>
-			{!compact && <button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label="Прослушать медленно" onClick={() => listen(0.75)}>0,75×</button>}
-			{auto && <button type="button" aria-pressed={!muted} onClick={() => {
+			<button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label={available ? 'Прослушать' : 'Проверить озвучку'} onClick={() => listen(1)}>
+				{available ? '🔊' : '🔇'} {!compact && (available ? 'Слушать' : 'Проверить озвучку')}
+			</button>
+			{available && !compact && <button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label="Прослушать медленно" onClick={() => listen(0.75)}>0,75×</button>}
+			{available && auto && <button type="button" aria-pressed={!muted} onClick={() => {
 				localStorage.setItem('harf_mute', muted ? '0' : '1')
 				setMuted(!muted)
 				if (!muted) stop()
@@ -93,7 +107,9 @@ function play(text: string, rate: number, failed: () => void) {
 		active = clip
 		clip.currentTime = 0
 		clip.playbackRate = rate
-		void clip.play().catch(failed)
+		void clip.play().catch(error => {
+			if (active === clip && error.name !== 'AbortError') failed()
+		})
 	} else {
 		const voice = hamed()
 		if (!voice) {

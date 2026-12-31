@@ -99,6 +99,7 @@ export default function Practice() {
 			{current ? (
 				<>
 					{current.word.reading && <p className="mb-2 text-xs text-muted">Предварительный разбор · ожидает проверки преподавателем</p>}
+					{!current.word.reading && <Pronunciation text={current.word.ar} />}
 					<TranslateExercise promptAr={current.word.ar} answer={current.word.ru} options={current.options}
 						selected={answer} checked={answer !== null} onSelect={select} />
 					<button className="btn-primary mt-6 w-full rounded-2xl bg-emerald-deep py-4 font-bold text-white disabled:opacity-40"
