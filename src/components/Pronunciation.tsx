@@ -2,8 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import audio from '../../content/audio.json'
+import Image from 'next/image'
+
+export function VoiceNote() {
+	return <p className="w-full text-center text-xs leading-5 text-stone-600">Озвучка создана ИИ. Возможны ошибки в произношении.</p>
+}
 
 const recordings: Record<string, string> = audio
+// В карточке «брат» пропущена буква ق. Не воспроизводим ошибочную запись.
+const pausedText = 'شَقِيٌّ'.normalize('NFC')
 const cache = new Map<string, HTMLAudioElement>()
 let active: HTMLAudioElement | SpeechSynthesisUtterance | null = null
 
@@ -47,6 +54,13 @@ const noSubscription = () => () => {}
 type Props = { text: string; auto?: boolean; compact?: boolean; upcoming?: string[] }
 
 export default function Pronunciation({ text, auto, compact, upcoming }: Props) {
+	if (text.normalize('NFC') === pausedText) {
+		return <span className="text-xs text-stone-600">Озвучка на проверке</span>
+	}
+	return <VoicePlayer text={text} auto={auto} compact={compact} upcoming={upcoming} />
+}
+
+function VoicePlayer({ text, auto, compact, upcoming }: Props) {
 	const hasClip = Boolean(recordings[text.normalize('NFC')])
 	const available = useSyncExternalStore(
 		hasClip ? noSubscription : subscribe,
@@ -66,7 +80,7 @@ export default function Pronunciation({ text, auto, compact, upcoming }: Props) 
 		if (!available) return
 		const disabled = localStorage.getItem('harf_mute') === '1'
 		setMuted(disabled)
-		if (auto && !disabled) owned.current = play(text, 1, () => setNotice('Нажми 🔊 для воспроизведения.'))
+		if (auto && !disabled) owned.current = play(text, 1, () => setNotice('Нажми «Слушать» для воспроизведения.'))
 		return () => {
 			if (active === owned.current) stop()
 		}
@@ -85,8 +99,9 @@ export default function Pronunciation({ text, auto, compact, upcoming }: Props) 
 
 	return (
 		<div className="flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-deep">
-			<button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label={available ? 'Прослушать' : 'Проверить озвучку'} onClick={() => listen(1)}>
-				{available ? '🔊' : '🔇'} {!compact && (available ? 'Слушать' : 'Проверить озвучку')}
+			<button type="button" className="tap inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-emerald-deep/10 bg-emerald-50 p-1.5 font-semibold shadow-sm" aria-label={available ? 'Прослушать' : 'Проверить озвучку'} onClick={() => listen(1)}>
+				<Image src="/badges/speaker.webp" alt="" width={30} height={30} unoptimized className={available ? '' : 'grayscale'} />
+				{!compact && <span className="pr-1.5">{available ? 'Слушать' : 'Проверить озвучку'}</span>}
 			</button>
 			{available && !compact && <button type="button" className="rounded-full bg-emerald-50 px-3 py-2" aria-label="Прослушать медленно" onClick={() => listen(0.75)}>0,75×</button>}
 			{available && auto && <button type="button" aria-pressed={!muted} onClick={() => {
@@ -95,6 +110,7 @@ export default function Pronunciation({ text, auto, compact, upcoming }: Props) 
 				if (!muted) stop()
 				else listen(1)
 			}}>Авто {muted ? 'выкл.' : 'вкл.'}</button>}
+			{available && !compact && <VoiceNote />}
 			{notice && <span role="status" className="basis-full text-center text-xs">{notice}</span>}
 		</div>
 	)

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Pronunciation from '@/components/Pronunciation'
+import Pronunciation, { VoiceNote } from '@/components/Pronunciation'
 import BottomNav from '@/components/BottomNav'
 import TranslateExercise from '@/components/exercises/TranslateExercise'
 import { apiPost, getDeviceId } from '@/lib/client'
@@ -148,6 +148,7 @@ export default function Practice() {
 					<h2 className="mt-7 mb-3 text-xl font-bold">Мой словарь · {visible.length}</h2>
 					<input type="search" className="mb-4 w-full rounded-2xl bg-card p-4" dir="auto" placeholder="Поиск на русском или арабском"
 						aria-label="Поиск в словаре" value={query} onChange={event => setQuery(event.target.value)} />
+					{visible.some(word => !word.reading) && <div className="mb-3"><VoiceNote /></div>}
 					{!visible.length && <p>Совпадений нет</p>}
 					<ul className="divide-y divide-black/5 rounded-3xl bg-card px-4">
 						{visible.map(word => (
